@@ -1,12 +1,15 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace EyeCareReminder
 {
     /// <summary>
-    /// Dialog to configure the reminder interval, how long notifications stay and the
-    /// language. Choosing a language translates the dialog right away.
+    /// Dialog to configure the reminder interval, how long notifications stay, the
+    /// language and the monitor of the notifications. Choosing a language translates
+    /// the dialog right away.
     /// </summary>
     internal sealed class SettingsForm : Form
     {
@@ -20,16 +23,25 @@ namespace EyeCareReminder
         private readonly Label autoHideDefaultLabel;
         private readonly Label languageLabel;
         private readonly LanguageComboBox languageInput;
+        private readonly Label monitorLabel;
+        private readonly ComboBox monitorInput;
+        private readonly IReadOnlyList<MonitorInfo> connectedMonitors;
+        private readonly string storedMonitor;
+        private IReadOnlyList<MonitorOption> monitorOptions = new MonitorOption[0];
         private readonly Button testButton;
         private readonly Button saveButton;
         private readonly Button cancelButton;
 
         /// <param name="showTestNotification">Shows a sample notification; receives the
-        /// auto-hide time currently entered in the dialog in seconds (0 = never hide)
-        /// and the texts of the selected language.</param>
+        /// auto-hide time currently entered in the dialog in seconds (0 = never hide),
+        /// the texts of the selected language and the selected monitor.</param>
+        /// <param name="monitor">The stored monitor (see <see cref="Monitors"/>).</param>
+        /// <param name="connectedMonitors">With one (or none), the monitor list only offers the primary monitor.</param>
         public SettingsForm(int intervalMinutes, bool autoHide, int autoHideSeconds, Language language,
-            Action<int, Texts> showTestNotification)
+            string monitor, IReadOnlyList<MonitorInfo> connectedMonitors, Action<int, Texts, string> showTestNotification)
         {
+            storedMonitor = monitor;
+            this.connectedMonitors = connectedMonitors;
             Icon = AppIcon.Load(SystemInformation.IconSize);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -94,9 +106,14 @@ namespace EyeCareReminder
             languageInput.SelectedIndexChanged += (s, e) => ApplyTexts(SelectedLanguage.Texts);
             layout.Controls.Add(languageInput);
 
+            monitorLabel = new Label { AutoSize = true, Margin = new Padding(3, 15, 3, 9) };
+            layout.Controls.Add(monitorLabel);
+            monitorInput = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+            layout.Controls.Add(monitorInput);
+
             // Shows a sample reminder with the entered values without affecting the timer.
             testButton = new Button { AutoSize = true };
-            testButton.Click += (s, e) => showTestNotification(AutoHide ? AutoHideSeconds : 0, SelectedLanguage.Texts);
+            testButton.Click += (s, e) => showTestNotification(AutoHide ? AutoHideSeconds : 0, SelectedLanguage.Texts, Monitor);
             saveButton = new Button { DialogResult = DialogResult.OK, AutoSize = true };
             cancelButton = new Button { DialogResult = DialogResult.Cancel, AutoSize = true };
             var buttons = new FlowLayoutPanel
@@ -148,6 +165,11 @@ namespace EyeCareReminder
 
         public Language SelectedLanguage => languageInput.SelectedLanguage;
 
+        /// <summary>The selected monitor; the stored one if there is nothing to choose.</summary>
+        public string Monitor => monitorOptions.Count <= 1
+            ? storedMonitor
+            : (monitorInput.SelectedItem as MonitorOption)?.Id ?? Monitors.Primary;
+
         private void ApplyTexts(Texts texts)
         {
             Text = texts.SettingsTitle;
@@ -159,9 +181,25 @@ namespace EyeCareReminder
             autoHideDefaultLabel.Text = string.Format(texts.AutoHideDefault,
                 texts.FormatSeconds(Settings.DefaultAutoHideSeconds), texts.FormatMinutes(Settings.MaxAutoHideSeconds / 60));
             languageLabel.Text = texts.LanguageLabel;
+            monitorLabel.Text = texts.MonitorLabel;
+            FillMonitors(texts);
             testButton.Text = texts.TestNotification;
             saveButton.Text = texts.Save;
             cancelButton.Text = texts.Cancel;
+        }
+
+        /// <summary>(Re)fills the monitor list in the given language, keeping the selection.</summary>
+        private void FillMonitors(Texts texts)
+        {
+            string selected = monitorOptions.Count > 0 ? Monitor : storedMonitor;
+            monitorOptions = Monitors.Options(connectedMonitors, selected, texts);
+            monitorInput.BeginUpdate();
+            monitorInput.Items.Clear();
+            monitorInput.Items.AddRange(monitorOptions.ToArray<object>());
+            monitorInput.SelectedItem = monitorOptions.FirstOrDefault(option => option.Id == selected) ?? monitorOptions[0];
+            int widest = monitorOptions.Max(option => TextRenderer.MeasureText(option.Text, monitorInput.Font).Width);
+            monitorInput.Width = widest + SystemInformation.VerticalScrollBarWidth + 12;
+            monitorInput.EndUpdate();
         }
 
         private static FlowLayoutPanel Row(Control input, Label unit)

@@ -32,6 +32,7 @@ class Settings:
         self.auto_hide = DEFAULT_AUTO_HIDE
         self.auto_hide_seconds = DEFAULT_AUTO_HIDE_SECONDS
         self.language = None  # language code, not validated (see languages.from_setting)
+        self.monitor = ""  # monitor of the popup, "" = primary (see monitors.py)
         self.exists = False  # False before the first save: first run
 
     @classmethod
@@ -56,6 +57,7 @@ class Settings:
         except ValueError:
             settings.auto_hide = DEFAULT_AUTO_HIDE
         settings.language = values.get("language") or None
+        settings.monitor = values.get("monitor", "")
         return settings
 
     def save(self):
@@ -67,6 +69,8 @@ class Settings:
         }
         if self.language:
             parser[SECTION]["language"] = self.language
+        if self.monitor:
+            parser[SECTION]["monitor"] = self.monitor
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
         temporary = self.path + ".tmp"
         with open(temporary, "w", encoding="utf-8") as f:

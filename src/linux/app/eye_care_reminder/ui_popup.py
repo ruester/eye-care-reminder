@@ -1,7 +1,8 @@
 """Reminder popups.
 
-On X11 the app draws its own popup in the bottom-right corner of the primary
-monitor's work area (as on Windows): borderless, always on top, never takes
+On X11 the app draws its own popup in the bottom-right corner of the work area
+of the chosen monitor (primary by default, see monitors.py), as on Windows:
+borderless, always on top, never takes
 the focus, shown regardless of the desktop's Do Not Disturb setting, with a
 countdown bar that shrinks from right to left until it closes; a click closes
 it. The override-redirect popup needs no window manager, so it also shows when
@@ -25,7 +26,7 @@ import time
 
 from gi.repository import Gdk, Gio, GLib, Gtk, Pango
 
-from . import APP_NAME, countdown, desktop, fallback, painting
+from . import APP_NAME, countdown, desktop, fallback, monitors, painting
 
 SCREEN_MARGIN = 12
 COUNTDOWN_TICK_MS = 30
@@ -62,16 +63,36 @@ def _i3_work_area(monitor):
     return desktop.i3_work_area(_i3_cache["output"], monitor) if _i3_cache["output"] else None
 
 
-def show(title, message, timeout_ms, icon_path, on_closed=None):
-    """Shows a reminder; timeout_ms 0 keeps it until it is clicked. Returns an object with close()."""
+def connected_monitors(display=None):
+    """The connected monitors (monitors.Monitor) in GDK order."""
+    display = display or Gdk.Display.get_default()
+    details = []
+    for index in range(display.get_n_monitors()):
+        monitor = display.get_monitor(index)
+        geometry = monitor.get_geometry()
+        details.append((monitor.get_manufacturer(), monitor.get_model(), geometry.width, geometry.height))
+    return monitors.monitors(details)
+
+
+def _gdk_monitor(monitor_id):
+    """The Gdk.Monitor of a monitors.py id; the primary one if it is "" or not connected."""
+    display = Gdk.Display.get_default()
+    index = monitors.index_of(monitor_id, connected_monitors(display)) if monitor_id else None
+    monitor = display.get_monitor(index) if index is not None else None
+    return monitor or display.get_primary_monitor() or display.get_monitor(0)
+
+
+def show(title, message, timeout_ms, icon_path, on_closed=None, monitor=monitors.PRIMARY):
+    """Shows a reminder on a monitor (monitors.py id); timeout_ms 0 keeps it until it is
+    clicked. Returns an object with close()."""
     if own_popups_supported():
         try:
-            popup = NotificationPopup(title, message, timeout_ms, on_closed)
+            popup = NotificationPopup(title, message, timeout_ms, on_closed, monitor=monitor)
             popup.present_without_focus()
             return popup
         except Exception as error:  # noqa: BLE001 - any failure: use the fallbacks
             _log("cannot show the popup (%s), using a fallback" % error)
-    return FallbackReminder(title, message, timeout_ms, icon_path)
+    return FallbackReminder(title, message, timeout_ms, icon_path, monitor)
 
 
 def _rgb(cr, color):
@@ -81,12 +102,13 @@ def _rgb(cr, color):
 class NotificationPopup(Gtk.Window):
     _css_installed = False
 
-    def __init__(self, title, message, timeout_ms, on_closed=None, managed=False):
-        """managed: an ordinary window handled by the window manager (fallback)."""
+    def __init__(self, title, message, timeout_ms, on_closed=None, managed=False, monitor=monitors.PRIMARY):
+        """managed: an ordinary window handled by the window manager (fallback); monitor: monitors.py id."""
         super().__init__(type=Gtk.WindowType.TOPLEVEL if managed else Gtk.WindowType.POPUP)
         self._install_css()
         self.timeout_ms = timeout_ms
         self.on_closed = on_closed
+        self.monitor_id = monitor
         self.started = None
         self.timer_id = None
         self.closed = False
@@ -175,9 +197,8 @@ class NotificationPopup(Gtk.Window):
             self.timer_id = GLib.timeout_add(COUNTDOWN_TICK_MS, self._tick)
 
     def _place(self, width, height):
-        """Bottom-right corner of the primary monitor's work area (without panels)."""
-        display = Gdk.Display.get_default()
-        monitor = display.get_primary_monitor() or display.get_monitor(0)
+        """Bottom-right corner of the chosen monitor's work area (without panels)."""
+        monitor = _gdk_monitor(self.monitor_id)
         area = monitor.get_workarea()
         if desktop.is_i3():
             geometry = monitor.get_geometry()
@@ -283,8 +304,9 @@ class DesktopNotification:
 class FallbackReminder:
     """Tries the fallbacks in order until one shows the reminder (see the module docstring)."""
 
-    def __init__(self, title, message, timeout_ms, icon_path):
+    def __init__(self, title, message, timeout_ms, icon_path, monitor=monitors.PRIMARY):
         self.title, self.message, self.timeout_ms, self.icon_path = title, message, timeout_ms, icon_path
+        self.monitor = monitor
         self.current = None      # object with close() of the step that worked
         self.process = None      # running command
         self.closed = False
@@ -347,7 +369,8 @@ class FallbackReminder:
 
     def _window(self):
         try:
-            window = NotificationPopup(self.title, self.message, self.timeout_ms, managed=True)
+            window = NotificationPopup(self.title, self.message, self.timeout_ms, managed=True,
+                                       monitor=self.monitor)
             window.present_without_focus()
         except Exception as error:  # noqa: BLE001 - any failure: next fallback
             _log("cannot open a window: %s" % error)

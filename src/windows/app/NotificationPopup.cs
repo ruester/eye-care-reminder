@@ -6,7 +6,8 @@ using System.Windows.Forms;
 namespace EyeCareReminder
 {
     /// <summary>
-    /// Small notification window in the bottom-right corner of the primary screen.
+    /// Small notification window in the bottom-right corner of the chosen monitor
+    /// (primary by default, see <see cref="Monitors"/>).
     /// Drawn by the app itself, so it shows regardless of the Windows notification
     /// settings (Do Not Disturb / Focus Assist suppress tray balloon notifications).
     /// A bar at the bottom counts down the remaining time (full at first, shrinking
@@ -26,14 +27,17 @@ namespace EyeCareReminder
         private static readonly Color CountdownTrackColor = Color.FromArgb(214, 236, 233);
 
         private readonly int timeoutMs;
+        private readonly string monitor;
         private readonly int countdownHeight;
         private readonly Stopwatch elapsed = new Stopwatch();
         private readonly Timer countdownTimer;
 
         /// <param name="timeoutMs">Closes the popup after this time and shows a countdown bar;
         /// 0 keeps it open until it is clicked.</param>
-        public NotificationPopup(string title, string message, int timeoutMs)
+        /// <param name="monitor">Stored monitor id (see <see cref="Monitors"/>).</param>
+        public NotificationPopup(string title, string message, int timeoutMs, string monitor)
         {
+            this.monitor = monitor;
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
             TopMost = true;
@@ -126,7 +130,7 @@ namespace EyeCareReminder
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
-            var area = Screen.PrimaryScreen.WorkingArea;
+            var area = Monitors.Find(monitor).WorkingArea;
             Location = new Point(area.Right - Width - ScreenMargin, area.Bottom - Height - ScreenMargin);
             if (timeoutMs > 0)
             {

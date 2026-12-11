@@ -27,6 +27,7 @@ class SettingsTests(unittest.TestCase):
         self.assertTrue(s.auto_hide)
         self.assertEqual(60, s.auto_hide_seconds)
         self.assertIsNone(s.language)
+        self.assertEqual("", s.monitor)
 
     def test_round_trip(self):
         s = Settings(self.path)
@@ -34,12 +35,14 @@ class SettingsTests(unittest.TestCase):
         s.auto_hide = False
         s.auto_hide_seconds = 300
         s.language = "nl"
+        s.monitor = "AOC 24G2 #2"
         s.save()
         self.assertTrue(s.exists)
         loaded = Settings.load(self.path)
         self.assertTrue(loaded.exists)
         self.assertEqual((25, False, 300, "nl"),
                          (loaded.interval_minutes, loaded.auto_hide, loaded.auto_hide_seconds, loaded.language))
+        self.assertEqual("AOC 24G2 #2", loaded.monitor)
         self.assertFalse(os.path.exists(self.path + ".tmp"))
 
     def test_without_language(self):

@@ -9,6 +9,8 @@ Eye Care Reminder is a lightweight desktop application for Windows and Linux tha
 
 The app is available in English, German, French, Italian, Spanish, Portuguese, Dutch, Norwegian, Swedish, Finnish, Czech, Polish and Croatian. It starts in the language of your system (Windows display language, or the locale on Linux); the settings dialog and the Windows installer have a language switcher.
 
+With several monitors, the settings dialog lets you choose the one the reminder appears on (by default the primary monitor).
+
 **Downloads:** [Windows installer (.msi)](https://github.com/ruester/eye-care-reminder/releases/download/v1.3.3/eye-care-reminder-1.3.3-windows-x64.msi) · [Linux installer (.bin)](https://github.com/ruester/eye-care-reminder/releases/download/v1.3.3/eye-care-reminder-1.3.3-linux.bin) · [all releases](https://github.com/ruester/eye-care-reminder/releases)
 
 ## Installation

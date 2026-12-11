@@ -32,6 +32,17 @@ namespace EyeCareReminder.Tests
             Assert.True(Settings.LoadAutoHide());
             Assert.Equal(60, Settings.LoadAutoHideSeconds());
             Assert.Null(Settings.LoadLanguage());
+            Assert.Equal(Monitors.Primary, Settings.LoadMonitor());
+        }
+
+        [Fact]
+        public void MonitorRoundTrip()
+        {
+            Settings.SaveMonitor(@"\\.\DISPLAY2");
+            Assert.Equal(@"\\.\DISPLAY2", Settings.LoadMonitor());
+
+            Settings.SaveMonitor(Monitors.Primary);
+            Assert.Equal(Monitors.Primary, Settings.LoadMonitor());
         }
 
         [Fact]

@@ -1,10 +1,10 @@
-"""Settings dialog: interval, auto-hide time and language (with flags).
+"""Settings dialog: interval, auto-hide time, language (with flags) and the monitor of the popup.
 Choosing a language translates the dialog right away; "Test notification"
 uses the values entered so far, even unsaved ones (as on Windows)."""
 
 from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, Pango
 
-from . import languages, painting, settings
+from . import languages, monitors, painting, settings
 
 
 class LanguageComboBox(Gtk.ComboBox):
@@ -38,11 +38,15 @@ class LanguageComboBox(Gtk.ComboBox):
 
 
 class SettingsDialog(Gtk.Window):
-    def __init__(self, current, language, icon, on_test, on_save, version=""):
-        """current: Settings; on_test(auto_hide_seconds or 0, texts); on_save(interval_minutes,
-        auto_hide, auto_hide_seconds, language); the dialog closes itself. version: shown
-        small at the bottom left ("v1.3.3")."""
+    def __init__(self, current, language, icon, on_test, on_save, version="", connected_monitors=()):
+        """current: Settings; on_test(auto_hide_seconds or 0, texts, monitor); on_save(interval_minutes,
+        auto_hide, auto_hide_seconds, language, monitor); the dialog closes itself. version: shown
+        small at the bottom left ("v1.3.3"). connected_monitors: monitors.Monitor list; with
+        one (or none) the monitor list only offers the primary monitor."""
         super().__init__(title="")
+        self.stored_monitor = current.monitor
+        self.connected_monitors = list(connected_monitors)
+        self.monitor_options = []
         self.on_test = on_test
         self.on_save = on_save
         self.set_icon(icon)
@@ -77,6 +81,12 @@ class SettingsDialog(Gtk.Window):
         self.language_input.connect("changed", lambda _: self.apply_texts(self.selected_language.texts))
         layout.pack_start(self.language_input, False, False, 0)
 
+        self.monitor_label = self._label(layout)
+        self.monitor_label.set_margin_top(12)
+        self.monitor_input = Gtk.ComboBoxText()
+        self.monitor_input.set_halign(Gtk.Align.START)
+        layout.pack_start(self.monitor_input, False, False, 0)
+
         # Bottom row: the installed version, small and gray, at the left; the buttons at the right.
         bottom = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         bottom.set_margin_top(18)
@@ -90,7 +100,7 @@ class SettingsDialog(Gtk.Window):
         self.test_button = Gtk.Button()
         self.test_button.connect(
             "clicked", lambda _: self.on_test(self.auto_hide_seconds if self.auto_hide else 0,
-                                              self.selected_language.texts))
+                                              self.selected_language.texts, self.monitor))
         self.save_button = Gtk.Button(can_default=True)
         self.save_button.get_style_context().add_class("suggested-action")
         self.save_button.connect("clicked", lambda _: self._save())
@@ -124,6 +134,14 @@ class SettingsDialog(Gtk.Window):
     def selected_language(self):
         return self.language_input.selected_language
 
+    @property
+    def monitor(self):
+        """The chosen monitor (monitors.py id); the stored one if there is nothing to choose."""
+        if len(self.monitor_options) <= 1:
+            return self.stored_monitor
+        index = self.monitor_input.get_active()
+        return self.monitor_options[index].id if index >= 0 else monitors.PRIMARY
+
     def apply_texts(self, texts):
         self.set_title(texts.settings_title)
         self.interval_label.set_text(texts.interval_label)
@@ -136,12 +154,25 @@ class SettingsDialog(Gtk.Window):
             texts.format_seconds(settings.DEFAULT_AUTO_HIDE_SECONDS),
             texts.format_minutes(settings.MAX_AUTO_HIDE_SECONDS // 60)))
         self.language_label.set_text(texts.language_label)
+        self.monitor_label.set_text(texts.monitor_label)
+        self._fill_monitors(texts)
         self.test_button.set_label(texts.test_notification)
         self.save_button.set_label(texts.save)
         self.cancel_button.set_label(texts.cancel)
 
+    def _fill_monitors(self, texts):
+        """(Re)fills the monitor list in the given language, keeping the selection."""
+        selected = self.monitor if self.monitor_options else self.stored_monitor
+        self.monitor_options = monitors.options(self.connected_monitors, selected, texts)
+        self.monitor_input.remove_all()
+        for option in self.monitor_options:
+            self.monitor_input.append_text(option.text)
+        ids = [option.id for option in self.monitor_options]
+        self.monitor_input.set_active(ids.index(selected) if selected in ids else 0)
+
     def _save(self):
-        self.on_save(self.interval_minutes, self.auto_hide, self.auto_hide_seconds, self.selected_language)
+        self.on_save(self.interval_minutes, self.auto_hide, self.auto_hide_seconds, self.selected_language,
+                     self.monitor)
         self.destroy()
 
     def _on_key(self, _widget, event):

@@ -83,7 +83,9 @@ suffixes such as `-rc1`.
     `flags` + `painting` (cairo: flags,
     app icon; `python3 -m eye_care_reminder.painting DIR` re-renders `icons/*.png`),
     `settings` (`$XDG_CONFIG_HOME/eye-care-reminder/settings.ini`, keys
-    `interval_minutes`, `auto_hide`, `auto_hide_seconds`, `language`), `timeformat`,
+    `interval_minutes`, `auto_hide`, `auto_hide_seconds`, `language`, `monitor`), `monitors`
+    (monitor choice: id = manufacturer + model, ` #<n>` appended if empty or shared; "" =
+    primary; drop-down entries), `timeformat`,
     `countdown`, `main` (`--version`), `desktop` (detection from `XDG_CURRENT_DESKTOP`,
     i3 also via `I3SOCK` without `SWAYSOCK`; Budgie/Flashback/Pantheon aren't GNOME Shell;
     tray kind; i3 work area from `i3-msg -t get_workspaces`, since i3 has no
@@ -95,14 +97,15 @@ suffixes such as `-rc1`.
     AppIndicator elsewhere if installed, icon by name with the app's `icons/` as theme
     path (SVG); next break as a menu entry; warns on stderr on GNOME without a
     StatusNotifierWatcher), `ui_popup` (own popup on X11 like Windows:
-    override-redirect window bottom right of the work area (on i3 above i3bar), countdown
+    override-redirect window bottom right of the chosen monitor's work area (primary if
+    unset or not connected; on i3 above i3bar), countdown
     bar, no focus, ignores Do Not Disturb, needs no window manager. If not possible (pure
     Wayland) or failing, `FallbackReminder` tries in order: notification daemon over
     D-Bus (if running or activatable), starting an installed mako (Wayland) / dunst,
     `notify-send`, `kdialog --passivepopup`, an ordinary app window (`managed=True`),
     `xmessage`; a command counts as shown if it exits 0 or still runs after 3 s; each
-    failure is logged to stderr), `ui_settings` (dialog with flag language switcher and the
-    installed version, `main.display_version` of the `VERSION` file, small at the bottom left),
+    failure is logged to stderr), `ui_settings` (dialog with flag language switcher, monitor
+    choice and the installed version, `main.display_version` of the `VERSION` file, small at the bottom left),
     `session_lock` (unlock / screen saver end restarts the interval:
     org.freedesktop/xfce/gnome/cinnamon/mate ScreenSaver `ActiveChanged`, Unity's
     `com.canonical.Unity.Session` `Unlocked`, logind `Unlock` and `LockedHint`).
@@ -153,8 +156,8 @@ suffixes such as `-rc1`.
   timer that shows a notification every interval. Unlocking the session
   restarts the interval.
 - Notifications are drawn by the app itself (`NotificationPopup`: borderless,
-  topmost, non-activating window in the bottom-right corner of the primary
-  screen's work area, closes on click; with auto-hide enabled it also closes
+  topmost, non-activating window in the bottom-right corner of the work area
+  of the chosen monitor (primary if unset or not connected), closes on click; with auto-hide enabled it also closes
   after the configured time and a countdown bar at the bottom shrinks from
   right to left until it closes). Do not switch back to
   `NotifyIcon.ShowBalloonTip`: Windows 10/11 silently drops those when Do Not
@@ -166,8 +169,14 @@ suffixes such as `-rc1`.
 - Settings (under `HKCU\Software\EyeCareReminder`, see `Settings.cs`), DWORDs
   `IntervalMinutes` (default 20 (20-20-20 rule), range 1-1440), `AutoHide` (0/1, default 1)
   and `AutoHideSeconds` (default 60, range 1-300), and the string `Language`
-  (also written by the installer). "Test notification" uses the auto-hide
-  values and the language currently selected in the dialog, even if unsaved.
+  (also written by the installer), and the string `Monitor` (a screen's device name such as
+  `\\.\DISPLAY2`; missing or empty = primary monitor). "Test notification" uses the auto-hide
+  values, the language and the monitor currently selected in the dialog, even if unsaved.
+- Monitor choice (`Monitors.cs`, Linux `monitors.py`): the settings dialog lists "Primary
+  monitor" (default) and, only with more than one monitor, each monitor ("Monitor 2
+  (2560 × 1440)"; Linux adds the model) plus the stored one if it is not connected ("...
+  (not connected)"), so undocking a laptop doesn't lose the choice. With one monitor the list
+  has only "Primary monitor" and saving keeps the stored value.
 
 ## Languages (Windows app and installer; the Linux app has the same languages and texts)
 
@@ -217,7 +226,7 @@ suffixes such as `-rc1`.
 
 - `src/windows/tests` tests the app's helpers, not the UI: `TimeFormat`
   (interval texts, tray tooltip <= 63 chars), `Countdown` (popup countdown
-  bar), `Settings` (defaults, ranges, round trip) and
+  bar), `Settings` (defaults, ranges, round trip), `Monitors` (monitor list entries) and
   `Program.ShouldOpenSettings`. Put new logic into such UI-free helpers so it
   can be tested; the app exposes internals via `InternalsVisibleTo`.
 - The test project may use NuGet packages (xunit, Microsoft.NET.Test.Sdk);

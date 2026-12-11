@@ -23,6 +23,9 @@ namespace EyeCareReminder
         /// <summary>Language code (REG_SZ, see <see cref="Languages"/>); also written by the installer.</summary>
         private const string LanguageValueName = "Language";
 
+        /// <summary>Monitor of the notifications (REG_SZ, see <see cref="Monitors"/>); missing or "" = primary.</summary>
+        private const string MonitorValueName = "Monitor";
+
         public static bool Exists()
         {
             using (var key = Registry.CurrentUser.OpenSubKey(KeyPath))
@@ -48,19 +51,28 @@ namespace EyeCareReminder
         }
 
         /// <summary>The stored language code, or null (not validated, see <see cref="Languages.FromSetting(string)"/>).</summary>
-        public static string LoadLanguage()
+        public static string LoadLanguage() => LoadString(LanguageValueName);
+
+        public static void SaveLanguage(string code) => SaveString(LanguageValueName, code);
+
+        /// <summary>The stored monitor (a screen's device name), or "" for the primary monitor.</summary>
+        public static string LoadMonitor() => LoadString(MonitorValueName) ?? Monitors.Primary;
+
+        public static void SaveMonitor(string id) => SaveString(MonitorValueName, id ?? Monitors.Primary);
+
+        private static string LoadString(string name)
         {
             using (var key = Registry.CurrentUser.OpenSubKey(KeyPath))
             {
-                return key?.GetValue(LanguageValueName) as string;
+                return key?.GetValue(name) as string;
             }
         }
 
-        public static void SaveLanguage(string code)
+        private static void SaveString(string name, string value)
         {
             using (var key = Registry.CurrentUser.CreateSubKey(KeyPath))
             {
-                key.SetValue(LanguageValueName, code, RegistryValueKind.String);
+                key.SetValue(name, value, RegistryValueKind.String);
             }
         }
 

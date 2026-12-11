@@ -83,17 +83,19 @@ class EyeCareReminderApp(Gtk.Application):
                                  texts.next_break_at.format(timeformat.time_of_day(next_break, self.time_format)))
 
     def show_reminder(self):
-        self.show_break_notification(self._hide_after_seconds(), self.language.texts)
+        self.show_break_notification(self._hide_after_seconds(), self.language.texts, self.settings.monitor)
         self.restart_timer()
 
-    def show_break_notification(self, hide_after_seconds, texts):
-        self.show_popup(texts.break_title, texts.break_message, hide_after_seconds)
+    def show_break_notification(self, hide_after_seconds, texts, monitor):
+        self.show_popup(texts.break_title, texts.break_message, hide_after_seconds, monitor)
 
-    def show_popup(self, title, message, hide_after_seconds):
-        """hide_after_seconds 0 keeps the popup open until it is clicked."""
+    def show_popup(self, title, message, hide_after_seconds, monitor=None):
+        """hide_after_seconds 0 keeps the popup open until it is clicked; monitor: monitors.py
+        id, None = the saved one."""
         if self.popup:
             self.popup.close()
-        self.popup = ui_popup.show(title, message, hide_after_seconds * 1000, self.icon_path, self._popup_closed)
+        self.popup = ui_popup.show(title, message, hide_after_seconds * 1000, self.icon_path, self._popup_closed,
+                                   self.settings.monitor if monitor is None else monitor)
 
     def _popup_closed(self, popup):
         if self.popup is popup:
@@ -106,7 +108,8 @@ class EyeCareReminderApp(Gtk.Application):
         icon = Gdk.pixbuf_get_from_surface(painting.icon_surface(64), 0, 0, 64, 64)
         self.settings_dialog = SettingsDialog(self.settings, self.language, icon,
                                               self.show_break_notification, self._save_settings,
-                                              main.display_version(main.read_version(self.app_dir)))
+                                              main.display_version(main.read_version(self.app_dir)),
+                                              ui_popup.connected_monitors())
         self.settings_dialog.connect("destroy", self._settings_closed)
         self.add_window(self.settings_dialog)
         self.settings_dialog.present()
@@ -114,7 +117,8 @@ class EyeCareReminderApp(Gtk.Application):
     def _settings_closed(self, _dialog):
         self.settings_dialog = None
 
-    def _save_settings(self, interval_minutes, auto_hide, auto_hide_seconds, language):
+    def _save_settings(self, interval_minutes, auto_hide, auto_hide_seconds, language, monitor):
+        self.settings.monitor = monitor
         self.settings.interval_minutes = interval_minutes
         self.settings.auto_hide = auto_hide
         self.settings.auto_hide_seconds = auto_hide_seconds
