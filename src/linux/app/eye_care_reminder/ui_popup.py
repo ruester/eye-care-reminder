@@ -69,8 +69,7 @@ def connected_monitors(display=None):
     details = []
     for index in range(display.get_n_monitors()):
         monitor = display.get_monitor(index)
-        geometry = monitor.get_geometry()
-        details.append((monitor.get_manufacturer(), monitor.get_model(), geometry.width, geometry.height))
+        details.append((monitor.get_manufacturer(), monitor.get_model(), monitor.is_primary()))
     return monitors.monitors(details)
 
 

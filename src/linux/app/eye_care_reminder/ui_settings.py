@@ -47,6 +47,7 @@ class SettingsDialog(Gtk.Window):
         self.stored_monitor = current.monitor
         self.connected_monitors = list(connected_monitors)
         self.monitor_options = []
+        self.preselected_monitor = 0
         self.on_test = on_test
         self.on_save = on_save
         self.set_icon(icon)
@@ -136,11 +137,12 @@ class SettingsDialog(Gtk.Window):
 
     @property
     def monitor(self):
-        """The chosen monitor (monitors.py id); the stored one if there is nothing to choose."""
-        if len(self.monitor_options) <= 1:
-            return self.stored_monitor
+        """The chosen monitor (monitors.py id); the stored one while the preselected entry is
+        unchanged (keeps "primary" and a stored monitor that is not connected right now)."""
         index = self.monitor_input.get_active()
-        return self.monitor_options[index].id if index >= 0 else monitors.PRIMARY
+        if index < 0 or index == self.preselected_monitor:
+            return self.stored_monitor
+        return self.monitor_options[index].id
 
     def apply_texts(self, texts):
         self.set_title(texts.settings_title)
@@ -162,13 +164,15 @@ class SettingsDialog(Gtk.Window):
 
     def _fill_monitors(self, texts):
         """(Re)fills the monitor list in the given language, keeping the selection."""
-        selected = self.monitor if self.monitor_options else self.stored_monitor
-        self.monitor_options = monitors.options(self.connected_monitors, selected, texts)
+        if self.monitor_options:
+            index = self.monitor_input.get_active()
+        else:
+            index = self.preselected_monitor = monitors.selected_index(self.connected_monitors, self.stored_monitor)
+        self.monitor_options = monitors.options(self.connected_monitors, texts)
         self.monitor_input.remove_all()
         for option in self.monitor_options:
             self.monitor_input.append_text(option.text)
-        ids = [option.id for option in self.monitor_options]
-        self.monitor_input.set_active(ids.index(selected) if selected in ids else 0)
+        self.monitor_input.set_active(min(max(index, 0), len(self.monitor_options) - 1))
 
     def _save(self):
         self.on_save(self.interval_minutes, self.auto_hide, self.auto_hide_seconds, self.selected_language,

@@ -28,6 +28,7 @@ namespace EyeCareReminder
         private readonly IReadOnlyList<MonitorInfo> connectedMonitors;
         private readonly string storedMonitor;
         private IReadOnlyList<MonitorOption> monitorOptions = new MonitorOption[0];
+        private int preselectedMonitorIndex;
         private readonly Button testButton;
         private readonly Button saveButton;
         private readonly Button cancelButton;
@@ -165,10 +166,13 @@ namespace EyeCareReminder
 
         public Language SelectedLanguage => languageInput.SelectedLanguage;
 
-        /// <summary>The selected monitor; the stored one if there is nothing to choose.</summary>
-        public string Monitor => monitorOptions.Count <= 1
+        /// <summary>
+        /// The selected monitor; the stored one while the preselected entry is unchanged (keeps
+        /// "primary" and a stored monitor that is not connected right now).
+        /// </summary>
+        public string Monitor => monitorInput.SelectedIndex == preselectedMonitorIndex || monitorInput.SelectedIndex < 0
             ? storedMonitor
-            : (monitorInput.SelectedItem as MonitorOption)?.Id ?? Monitors.Primary;
+            : monitorOptions[monitorInput.SelectedIndex].Id;
 
         private void ApplyTexts(Texts texts)
         {
@@ -191,12 +195,18 @@ namespace EyeCareReminder
         /// <summary>(Re)fills the monitor list in the given language, keeping the selection.</summary>
         private void FillMonitors(Texts texts)
         {
-            string selected = monitorOptions.Count > 0 ? Monitor : storedMonitor;
-            monitorOptions = Monitors.Options(connectedMonitors, selected, texts);
+            bool first = monitorOptions.Count == 0;
+            int selectedIndex = monitorInput.SelectedIndex;
+            monitorOptions = Monitors.Options(connectedMonitors, texts);
+            if (first)
+            {
+                preselectedMonitorIndex = Monitors.SelectedIndex(connectedMonitors, storedMonitor);
+                selectedIndex = preselectedMonitorIndex;
+            }
             monitorInput.BeginUpdate();
             monitorInput.Items.Clear();
             monitorInput.Items.AddRange(monitorOptions.ToArray<object>());
-            monitorInput.SelectedItem = monitorOptions.FirstOrDefault(option => option.Id == selected) ?? monitorOptions[0];
+            monitorInput.SelectedIndex = System.Math.Min(System.Math.Max(0, selectedIndex), monitorOptions.Count - 1);
             int widest = monitorOptions.Max(option => TextRenderer.MeasureText(option.Text, monitorInput.Font).Width);
             monitorInput.Width = widest + SystemInformation.VerticalScrollBarWidth + 12;
             monitorInput.EndUpdate();

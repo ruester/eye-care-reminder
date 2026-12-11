@@ -1,22 +1,21 @@
 using System.Collections.Generic;
-using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
 namespace EyeCareReminder
 {
-    /// <summary>A connected monitor: its device name ("\\.\DISPLAY2") and size in pixels.</summary>
+    /// <summary>A connected monitor: its device name ("\\.\DISPLAY2") and whether it is the primary one.</summary>
     internal sealed class MonitorInfo
     {
-        public MonitorInfo(string deviceName, Size size)
+        public MonitorInfo(string deviceName, bool isPrimary)
         {
             DeviceName = deviceName;
-            Size = size;
+            IsPrimary = isPrimary;
         }
 
         public string DeviceName { get; }
 
-        public Size Size { get; }
+        public bool IsPrimary { get; }
     }
 
     /// <summary>An entry of the monitor list in the settings dialog.</summary>
@@ -45,7 +44,7 @@ namespace EyeCareReminder
     {
         public const string Primary = "";
 
-        /// <summary>The number Windows gives the monitor ("\\.\DISPLAY2" -> 2), 0 if there is none.</summary>
+        /// <summary>The number in the device name ("\\.\DISPLAY2" -> 2), 0 if there is none (sort order only).</summary>
         public static int Number(string deviceName)
         {
             int start = deviceName.Length;
@@ -56,44 +55,46 @@ namespace EyeCareReminder
             return start < deviceName.Length && int.TryParse(deviceName.Substring(start), out int number) ? number : 0;
         }
 
-        /// <summary>"Monitor 2", or the device name if it has no number.</summary>
-        public static string Name(string deviceName, Texts texts)
-        {
-            int number = Number(deviceName);
-            return number > 0 ? string.Format(texts.MonitorName, number) : deviceName;
-        }
-
-        /// <summary>"Monitor 2 (2560 × 1440)"</summary>
-        public static string Label(MonitorInfo monitor, Texts texts) =>
-            $"{Name(monitor.DeviceName, texts)} ({monitor.Size.Width} × {monitor.Size.Height})";
-
         /// <summary>
-        /// The entries of the monitor list: the primary monitor (default), and with more than
-        /// one monitor each of them by number, plus the selected one if it is not connected.
+        /// The entries of the monitor list: with one monitor (or none) only the primary monitor,
+        /// otherwise each monitor, numbered from 1 in the order of their device names
+        /// ("Monitor 1", "Monitor 2").
         /// </summary>
-        public static IReadOnlyList<MonitorOption> Options(IReadOnlyList<MonitorInfo> connected, string selected, Texts texts)
+        public static IReadOnlyList<MonitorOption> Options(IReadOnlyList<MonitorInfo> connected, Texts texts)
         {
-            var options = new List<MonitorOption> { new MonitorOption(Primary, texts.PrimaryMonitor) };
             if (connected.Count <= 1)
             {
-                return options;
+                return new[] { new MonitorOption(Primary, texts.PrimaryMonitor) };
             }
-            options.AddRange(connected
-                .OrderBy(monitor => Number(monitor.DeviceName))
-                .Select(monitor => new MonitorOption(monitor.DeviceName, Label(monitor, texts))));
-            if (!string.IsNullOrEmpty(selected) && connected.All(monitor => monitor.DeviceName != selected))
+            return Sorted(connected)
+                .Select((monitor, index) => new MonitorOption(monitor.DeviceName, string.Format(texts.MonitorName, index + 1)))
+                .ToList();
+        }
+
+        /// <summary>
+        /// The entry to select for a stored monitor: its own, else (primary or not connected)
+        /// the primary monitor's.
+        /// </summary>
+        public static int SelectedIndex(IReadOnlyList<MonitorInfo> connected, string stored)
+        {
+            var sorted = Sorted(connected);
+            int index = sorted.FindIndex(monitor => !string.IsNullOrEmpty(stored) && monitor.DeviceName == stored);
+            if (index < 0)
             {
-                options.Add(new MonitorOption(selected, string.Format(texts.MonitorNotConnected, Name(selected, texts))));
+                index = sorted.FindIndex(monitor => monitor.IsPrimary);
             }
-            return options;
+            return System.Math.Max(0, index);
         }
 
         public static IReadOnlyList<MonitorInfo> Connected() =>
-            Screen.AllScreens.Select(screen => new MonitorInfo(screen.DeviceName, screen.Bounds.Size)).ToList();
+            Screen.AllScreens.Select(screen => new MonitorInfo(screen.DeviceName, screen.Primary)).ToList();
 
         /// <summary>The screen of a stored monitor; the primary one if it is "" or not connected.</summary>
         public static Screen Find(string id) =>
             (string.IsNullOrEmpty(id) ? null : Screen.AllScreens.FirstOrDefault(screen => screen.DeviceName == id))
             ?? Screen.PrimaryScreen;
+
+        private static List<MonitorInfo> Sorted(IReadOnlyList<MonitorInfo> connected) =>
+            connected.OrderBy(monitor => Number(monitor.DeviceName)).ThenBy(monitor => monitor.DeviceName).ToList();
     }
 }

@@ -3,8 +3,7 @@ namespace EyeCareReminder
     /// <summary>
     /// All user-facing texts of the app in one language (see <see cref="Translations"/>).
     /// Placeholders: {0} in <see cref="NextBreakAt"/> and <see cref="RunningMessage"/> is a
-    /// time of day; {0} in <see cref="MonitorName"/> is a number and in
-    /// <see cref="MonitorNotConnected"/> a monitor name; {0}/{1} in the default hints are counts formatted with
+    /// time of day; {0} in <see cref="MonitorName"/> is a number; {0}/{1} in the default hints are counts formatted with
     /// <see cref="FormatMinutes"/> / <see cref="FormatSeconds"/>. A leading "&amp;" marks the
     /// keyboard accelerator of menu items.
     /// </summary>
@@ -36,8 +35,6 @@ namespace EyeCareReminder
         public string PrimaryMonitor { get; set; }
         /// <summary>A monitor by its number: "Monitor {0}".</summary>
         public string MonitorName { get; set; }
-        /// <summary>A stored monitor that is missing now: {0} is its name.</summary>
-        public string MonitorNotConnected { get; set; }
         public string TestNotification { get; set; }
         public string Save { get; set; }
         public string Cancel { get; set; }

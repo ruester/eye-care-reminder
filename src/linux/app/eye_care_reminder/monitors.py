@@ -1,66 +1,50 @@
 """Monitor choice for the reminder popup (GTK-free, unit tested).
 
 The setting `monitor` stores a monitor's id; "" (the default) means the primary
-monitor. An id is the monitor's manufacturer and model ("DELL U2720Q"), with
-" #<number>" appended if it is empty or shared by several monitors. The
-numbers are 1-based in the order GDK lists the monitors.
+monitor, also used when the stored one is not connected. An id is the monitor's
+manufacturer and model ("DELL U2720Q"), with " #<number>" appended if it is
+empty or shared by several monitors. Monitors are numbered from 1 in the order
+GDK lists them.
 """
 
 from collections import namedtuple
 
 PRIMARY = ""
 
-# id: stored setting; number: 1-based; name: manufacturer and model (may be "");
-# width/height: size in pixels.
-Monitor = namedtuple("Monitor", "id number name width height")
+# id: stored setting; number: 1-based; primary: whether it is the primary monitor.
+Monitor = namedtuple("Monitor", "id number primary")
 
 # A drop-down entry: id to store, text to show.
 Option = namedtuple("Option", "id text")
 
 
 def monitors(details):
-    """details: (manufacturer, model, width, height) per monitor in GDK order -> [Monitor]."""
+    """details: (manufacturer, model, is_primary) per monitor in GDK order -> [Monitor]."""
     names = [" ".join(part.strip() for part in (manufacturer, model) if part and part.strip())
-             for manufacturer, model, _, _ in details]
+             for manufacturer, model, _ in details]
     result = []
-    for index, (name, (_, _, width, height)) in enumerate(zip(names, details)):
+    for index, (name, (_, _, primary)) in enumerate(zip(names, details)):
         number = index + 1
         unique = name and names.count(name) == 1
-        result.append(Monitor(name if unique else ("%s #%d" % (name, number)).strip(),
-                              number, name, width, height))
+        result.append(Monitor(name if unique else ("%s #%d" % (name, number)).strip(), number, bool(primary)))
     return result
 
 
-def label(monitor, texts):
-    """"Monitor 2: DELL U2720Q (2560 × 1440)" """
-    text = texts.monitor_name.format(monitor.number)
-    if monitor.name:
-        text += ": " + monitor.name
-    return "%s (%d × %d)" % (text, monitor.width, monitor.height)
-
-
-def missing_label(monitor_id, texts):
-    """Name of a stored monitor that is not connected: its model, else "Monitor <n>"."""
-    name, separator, number = monitor_id.rpartition("#")
-    if separator and number.isdigit():  # "<name> #<number>" or "#<number>"
-        name = name.strip()
-    else:
-        name = monitor_id
-    if name:
-        return texts.monitor_not_connected.format(name)
-    return texts.monitor_not_connected.format(texts.monitor_name.format(number))
-
-
-def options(connected, selected, texts):
-    """Drop-down entries: the primary monitor (default), and with more than one monitor
-    each of them plus the selected one if it is not connected."""
-    result = [Option(PRIMARY, texts.primary_monitor)]
+def options(connected, texts):
+    """Drop-down entries: with one monitor (or none) only the primary monitor, otherwise
+    each monitor ("Monitor 1", "Monitor 2")."""
     if len(connected) <= 1:
-        return result
-    result += [Option(monitor.id, label(monitor, texts)) for monitor in connected]
-    if selected and selected not in (monitor.id for monitor in connected):
-        result.append(Option(selected, missing_label(selected, texts)))
-    return result
+        return [Option(PRIMARY, texts.primary_monitor)]
+    return [Option(monitor.id, texts.monitor_name.format(monitor.number)) for monitor in connected]
+
+
+def selected_index(connected, stored):
+    """The entry to select for a stored monitor: its own, else (primary or not connected)
+    the primary monitor's."""
+    index = index_of(stored, connected)
+    if index is None:
+        index = next((i for i, monitor in enumerate(connected) if monitor.primary), 0)
+    return index if len(connected) > 1 else 0
 
 
 def index_of(monitor_id, connected):
