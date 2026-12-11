@@ -11,7 +11,7 @@ The app is available in English, German, French, Italian, Spanish, Portuguese, D
 
 With several monitors, the settings dialog lets you choose the one the reminder appears on (by default the primary monitor).
 
-**Downloads:** [Windows installer (.msi)](https://github.com/ruester/eye-care-reminder/releases/download/v1.3.3/eye-care-reminder-1.3.3-windows-x64.msi) · [Linux installer (.bin)](https://github.com/ruester/eye-care-reminder/releases/download/v1.3.3/eye-care-reminder-1.3.3-linux.bin) · [all releases](https://github.com/ruester/eye-care-reminder/releases)
+**Downloads:** [Windows installer (.msi)](https://github.com/ruester/eye-care-reminder/releases/download/v1.4.0/eye-care-reminder-1.4.0-windows-x64.msi) · [Linux installer (.bin)](https://github.com/ruester/eye-care-reminder/releases/download/v1.4.0/eye-care-reminder-1.4.0-linux.bin) · [all releases](https://github.com/ruester/eye-care-reminder/releases)
 
 ## Installation
 
@@ -36,14 +36,14 @@ The reminder is the app's own popup in the bottom-right corner (on Wayland throu
 Download the `.bin`, make it executable and run it in a terminal (no `sudo` needed):
 
 ```bash
-chmod +x eye-care-reminder-1.3.3-linux.bin
+chmod +x eye-care-reminder-1.4.0-linux.bin
 ```
 
 ```bash
-./eye-care-reminder-1.3.3-linux.bin
+./eye-care-reminder-1.4.0-linux.bin
 ```
 
-(Without `chmod`, `sh eye-care-reminder-1.3.3-linux.bin` works too.) The installer
+(Without `chmod`, `sh eye-care-reminder-1.4.0-linux.bin` works too.) The installer
 
 - first checks the system: Linux, desktop (Xfce, Unity, GNOME, KDE Plasma and i3 are supported; others work with limitations, it asks before installing there), display server, Python 3.8+ and the GTK 3 dependencies (plus AppIndicator on Unity, GNOME and KDE, and the AppIndicator extension on GNOME). `--check` runs only this check,
 - installs the app for your user to `~/.local/share/eye-care-reminder`, with an application menu entry and an autostart entry, and starts it,
