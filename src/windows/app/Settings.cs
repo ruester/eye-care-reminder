@@ -26,6 +26,9 @@ namespace EyeCareReminder
         /// <summary>Monitor of the notifications (REG_SZ, see <see cref="Monitors"/>); missing or "" = primary.</summary>
         private const string MonitorValueName = "Monitor";
 
+        /// <summary>Corner of the notifications (REG_SZ, see <see cref="Corners"/>); missing or unknown = bottom right.</summary>
+        private const string CornerValueName = "Corner";
+
         public static bool Exists()
         {
             using (var key = Registry.CurrentUser.OpenSubKey(KeyPath))
@@ -59,6 +62,10 @@ namespace EyeCareReminder
         public static string LoadMonitor() => LoadString(MonitorValueName) ?? Monitors.Primary;
 
         public static void SaveMonitor(string id) => SaveString(MonitorValueName, id ?? Monitors.Primary);
+
+        public static Corner LoadCorner() => Corners.FromSetting(LoadString(CornerValueName));
+
+        public static void SaveCorner(Corner corner) => SaveString(CornerValueName, Corners.Code(corner));
 
         private static string LoadString(string name)
         {

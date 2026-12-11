@@ -7,6 +7,8 @@ values fall back to the defaults.
 import configparser
 import os
 
+from . import corners
+
 DEFAULT_INTERVAL_MINUTES = 20
 MIN_INTERVAL_MINUTES = 1
 MAX_INTERVAL_MINUTES = 24 * 60
@@ -33,6 +35,7 @@ class Settings:
         self.auto_hide_seconds = DEFAULT_AUTO_HIDE_SECONDS
         self.language = None  # language code, not validated (see languages.from_setting)
         self.monitor = ""  # monitor of the popup, "" = primary (see monitors.py)
+        self.corner = corners.DEFAULT  # corner of the popup (see corners.py)
         self.exists = False  # False before the first save: first run
 
     @classmethod
@@ -58,6 +61,7 @@ class Settings:
             settings.auto_hide = DEFAULT_AUTO_HIDE
         settings.language = values.get("language") or None
         settings.monitor = values.get("monitor", "")
+        settings.corner = corners.from_setting(values.get("corner"))
         return settings
 
     def save(self):
@@ -66,6 +70,7 @@ class Settings:
             "interval_minutes": str(self.interval_minutes),
             "auto_hide": "true" if self.auto_hide else "false",
             "auto_hide_seconds": str(self.auto_hide_seconds),
+            "corner": corners.from_setting(self.corner),
         }
         if self.language:
             parser[SECTION]["language"] = self.language

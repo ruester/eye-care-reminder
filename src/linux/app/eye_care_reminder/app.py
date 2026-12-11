@@ -83,19 +83,21 @@ class EyeCareReminderApp(Gtk.Application):
                                  texts.next_break_at.format(timeformat.time_of_day(next_break, self.time_format)))
 
     def show_reminder(self):
-        self.show_break_notification(self._hide_after_seconds(), self.language.texts, self.settings.monitor)
+        self.show_break_notification(self._hide_after_seconds(), self.language.texts, self.settings.monitor,
+                                     self.settings.corner)
         self.restart_timer()
 
-    def show_break_notification(self, hide_after_seconds, texts, monitor):
-        self.show_popup(texts.break_title, texts.break_message, hide_after_seconds, monitor)
+    def show_break_notification(self, hide_after_seconds, texts, monitor, corner):
+        self.show_popup(texts.break_title, texts.break_message, hide_after_seconds, monitor, corner)
 
-    def show_popup(self, title, message, hide_after_seconds, monitor=None):
+    def show_popup(self, title, message, hide_after_seconds, monitor=None, corner=None):
         """hide_after_seconds 0 keeps the popup open until it is clicked; monitor: monitors.py
-        id, None = the saved one."""
+        id, corner: corners.py code, None = the saved one."""
         if self.popup:
             self.popup.close()
         self.popup = ui_popup.show(title, message, hide_after_seconds * 1000, self.icon_path, self._popup_closed,
-                                   self.settings.monitor if monitor is None else monitor)
+                                   self.settings.monitor if monitor is None else monitor,
+                                   self.settings.corner if corner is None else corner)
 
     def _popup_closed(self, popup):
         if self.popup is popup:
@@ -117,8 +119,9 @@ class EyeCareReminderApp(Gtk.Application):
     def _settings_closed(self, _dialog):
         self.settings_dialog = None
 
-    def _save_settings(self, interval_minutes, auto_hide, auto_hide_seconds, language, monitor):
+    def _save_settings(self, interval_minutes, auto_hide, auto_hide_seconds, language, monitor, corner):
         self.settings.monitor = monitor
+        self.settings.corner = corner
         self.settings.interval_minutes = interval_minutes
         self.settings.auto_hide = auto_hide
         self.settings.auto_hide_seconds = auto_hide_seconds

@@ -83,7 +83,9 @@ suffixes such as `-rc1`.
     `flags` + `painting` (cairo: flags,
     app icon; `python3 -m eye_care_reminder.painting DIR` re-renders `icons/*.png`),
     `settings` (`$XDG_CONFIG_HOME/eye-care-reminder/settings.ini`, keys
-    `interval_minutes`, `auto_hide`, `auto_hide_seconds`, `language`, `monitor`), `monitors`
+    `interval_minutes`, `auto_hide`, `auto_hide_seconds`, `language`, `monitor`, `corner`), `corners`
+    (popup corner: codes `top-left`/`top-right`/`bottom-left`/`bottom-right`, default and
+    unknown = bottom right; dialog order; position in a work area), `monitors`
     (monitor choice: id = manufacturer + model, ` #<n>` appended if empty or shared; "" =
     primary; drop-down entries and preselection), `timeformat`,
     `countdown`, `main` (`--version`), `desktop` (detection from `XDG_CURRENT_DESKTOP`,
@@ -97,7 +99,7 @@ suffixes such as `-rc1`.
     AppIndicator elsewhere if installed, icon by name with the app's `icons/` as theme
     path (SVG); next break as a menu entry; warns on stderr on GNOME without a
     StatusNotifierWatcher), `ui_popup` (own popup on X11 like Windows:
-    override-redirect window bottom right of the chosen monitor's work area (primary if
+    override-redirect window in the chosen corner (bottom right by default) of the chosen monitor's work area (primary if
     unset or not connected; on i3 above i3bar), countdown
     bar, no focus, ignores Do Not Disturb, needs no window manager. If not possible (pure
     Wayland) or failing, `FallbackReminder` tries in order: notification daemon over
@@ -105,7 +107,7 @@ suffixes such as `-rc1`.
     `notify-send`, `kdialog --passivepopup`, an ordinary app window (`managed=True`),
     `xmessage`; a command counts as shown if it exits 0 or still runs after 3 s; each
     failure is logged to stderr), `ui_settings` (dialog with flag language switcher, monitor
-    choice and the installed version, `main.display_version` of the `VERSION` file, small at the bottom left),
+    choice, corner choice and the installed version, `main.display_version` of the `VERSION` file, small at the bottom left),
     `session_lock` (unlock / screen saver end restarts the interval:
     org.freedesktop/xfce/gnome/cinnamon/mate ScreenSaver `ActiveChanged`, Unity's
     `com.canonical.Unity.Session` `Unlocked`, logind `Unlock` and `LockedHint`).
@@ -156,8 +158,8 @@ suffixes such as `-rc1`.
   timer that shows a notification every interval. Unlocking the session
   restarts the interval.
 - Notifications are drawn by the app itself (`NotificationPopup`: borderless,
-  topmost, non-activating window in the bottom-right corner of the work area
-  of the chosen monitor (primary if unset or not connected), closes on click; with auto-hide enabled it also closes
+  topmost, non-activating window in the chosen corner (bottom right by default) of the work
+  area of the chosen monitor (primary if unset or not connected), closes on click; with auto-hide enabled it also closes
   after the configured time and a countdown bar at the bottom shrinks from
   right to left until it closes). Do not switch back to
   `NotifyIcon.ShowBalloonTip`: Windows 10/11 silently drops those when Do Not
@@ -170,8 +172,10 @@ suffixes such as `-rc1`.
   `IntervalMinutes` (default 20 (20-20-20 rule), range 1-1440), `AutoHide` (0/1, default 1)
   and `AutoHideSeconds` (default 60, range 1-300), and the string `Language`
   (also written by the installer), and the string `Monitor` (a screen's device name such as
-  `\\.\DISPLAY2`; missing or empty = primary monitor). "Test notification" uses the auto-hide
-  values, the language and the monitor currently selected in the dialog, even if unsaved.
+  `\\.\DISPLAY2`; missing or empty = primary monitor), and the string `Corner` (`top-left`,
+  `top-right`, `bottom-left`, `bottom-right`, the same codes as on Linux, see `Corners.cs`;
+  missing or unknown = bottom right). "Test notification" uses the auto-hide
+  values, the language, the monitor and the corner currently selected in the dialog, even if unsaved.
 - Monitor choice (`Monitors.cs`, Linux `monitors.py`): with one monitor the settings dialog's
   list has only "Primary monitor"; with more it lists only the monitors, "Monitor 1",
   "Monitor 2", ... (numbered in device-name order on Windows, GDK order on Linux), nothing
@@ -227,7 +231,8 @@ suffixes such as `-rc1`.
 
 - `src/windows/tests` tests the app's helpers, not the UI: `TimeFormat`
   (interval texts, tray tooltip <= 63 chars), `Countdown` (popup countdown
-  bar), `Settings` (defaults, ranges, round trip), `Monitors` (monitor list entries) and
+  bar), `Settings` (defaults, ranges, round trip), `Monitors` (monitor list entries), `Corners`
+  (codes, popup position) and
   `Program.ShouldOpenSettings`. Put new logic into such UI-free helpers so it
   can be tested; the app exposes internals via `InternalsVisibleTo`.
 - The test project may use NuGet packages (xunit, Microsoft.NET.Test.Sdk);

@@ -8,7 +8,7 @@ namespace EyeCareReminder
 {
     /// <summary>
     /// Dialog to configure the reminder interval, how long notifications stay, the
-    /// language and the monitor of the notifications. Choosing a language translates
+    /// language, and the monitor and corner of the notifications. Choosing a language translates
     /// the dialog right away.
     /// </summary>
     internal sealed class SettingsForm : Form
@@ -29,17 +29,21 @@ namespace EyeCareReminder
         private readonly string storedMonitor;
         private IReadOnlyList<MonitorOption> monitorOptions = new MonitorOption[0];
         private int preselectedMonitorIndex;
+        private readonly Label cornerLabel;
+        private readonly ComboBox cornerInput;
         private readonly Button testButton;
         private readonly Button saveButton;
         private readonly Button cancelButton;
 
         /// <param name="showTestNotification">Shows a sample notification; receives the
         /// auto-hide time currently entered in the dialog in seconds (0 = never hide),
-        /// the texts of the selected language and the selected monitor.</param>
+        /// the texts of the selected language, and the selected monitor and corner.</param>
         /// <param name="monitor">The stored monitor (see <see cref="Monitors"/>).</param>
         /// <param name="connectedMonitors">With one (or none), the monitor list only offers the primary monitor.</param>
+        /// <param name="corner">The stored corner of the notifications.</param>
         public SettingsForm(int intervalMinutes, bool autoHide, int autoHideSeconds, Language language,
-            string monitor, IReadOnlyList<MonitorInfo> connectedMonitors, Action<int, Texts, string> showTestNotification)
+            string monitor, IReadOnlyList<MonitorInfo> connectedMonitors, Corner corner,
+            Action<int, Texts, string, Corner> showTestNotification)
         {
             storedMonitor = monitor;
             this.connectedMonitors = connectedMonitors;
@@ -112,9 +116,15 @@ namespace EyeCareReminder
             monitorInput = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
             layout.Controls.Add(monitorInput);
 
+            cornerLabel = new Label { AutoSize = true, Margin = new Padding(3, 15, 3, 9) };
+            layout.Controls.Add(cornerLabel);
+            cornerInput = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+            layout.Controls.Add(cornerInput);
+            FillCorners(language.Texts, corner);
+
             // Shows a sample reminder with the entered values without affecting the timer.
             testButton = new Button { AutoSize = true };
-            testButton.Click += (s, e) => showTestNotification(AutoHide ? AutoHideSeconds : 0, SelectedLanguage.Texts, Monitor);
+            testButton.Click += (s, e) => showTestNotification(AutoHide ? AutoHideSeconds : 0, SelectedLanguage.Texts, Monitor, Corner);
             saveButton = new Button { DialogResult = DialogResult.OK, AutoSize = true };
             cancelButton = new Button { DialogResult = DialogResult.Cancel, AutoSize = true };
             var buttons = new FlowLayoutPanel
@@ -174,6 +184,8 @@ namespace EyeCareReminder
             ? storedMonitor
             : monitorOptions[monitorInput.SelectedIndex].Id;
 
+        public Corner Corner => Corners.All[System.Math.Max(0, cornerInput.SelectedIndex)];
+
         private void ApplyTexts(Texts texts)
         {
             Text = texts.SettingsTitle;
@@ -187,6 +199,8 @@ namespace EyeCareReminder
             languageLabel.Text = texts.LanguageLabel;
             monitorLabel.Text = texts.MonitorLabel;
             FillMonitors(texts);
+            cornerLabel.Text = texts.CornerLabel;
+            FillCorners(texts, Corner);
             testButton.Text = texts.TestNotification;
             saveButton.Text = texts.Save;
             cancelButton.Text = texts.Cancel;
@@ -210,6 +224,19 @@ namespace EyeCareReminder
             int widest = monitorOptions.Max(option => TextRenderer.MeasureText(option.Text, monitorInput.Font).Width);
             monitorInput.Width = widest + SystemInformation.VerticalScrollBarWidth + 12;
             monitorInput.EndUpdate();
+        }
+
+        /// <summary>(Re)fills the corner list in the given language and selects <paramref name="selected"/>.</summary>
+        private void FillCorners(Texts texts, Corner selected)
+        {
+            var names = Corners.All.Select(corner => Corners.Text(corner, texts)).ToArray();
+            cornerInput.BeginUpdate();
+            cornerInput.Items.Clear();
+            cornerInput.Items.AddRange(names.ToArray<object>());
+            cornerInput.SelectedIndex = Corners.All.ToList().IndexOf(selected);
+            int widest = names.Max(name => TextRenderer.MeasureText(name, cornerInput.Font).Width);
+            cornerInput.Width = widest + SystemInformation.VerticalScrollBarWidth + 12;
+            cornerInput.EndUpdate();
         }
 
         private static FlowLayoutPanel Row(Control input, Label unit)

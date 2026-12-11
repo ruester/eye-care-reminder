@@ -19,6 +19,7 @@ namespace EyeCareReminder
         private int autoHideSeconds;
         private Language language;
         private string monitor;
+        private Corner corner;
         private readonly ToolStripMenuItem settingsItem;
         private readonly ToolStripMenuItem breakNowItem;
         private readonly ToolStripMenuItem exitItem;
@@ -33,6 +34,7 @@ namespace EyeCareReminder
             autoHideSeconds = Settings.LoadAutoHideSeconds();
             language = Languages.FromSetting(Settings.LoadLanguage());
             monitor = Settings.LoadMonitor();
+            corner = Settings.LoadCorner();
             if (isFirstRun)
             {
                 Settings.SaveIntervalMinutes(intervalMinutes);
@@ -98,19 +100,20 @@ namespace EyeCareReminder
         }
 
         private void ShowBreakNotification() =>
-            ShowBreakNotification(autoHide ? autoHideSeconds : 0, language.Texts, monitor);
+            ShowBreakNotification(autoHide ? autoHideSeconds : 0, language.Texts, monitor, corner);
 
-        private void ShowBreakNotification(int hideAfterSeconds, Texts texts, string onMonitor)
+        private void ShowBreakNotification(int hideAfterSeconds, Texts texts, string onMonitor, Corner inCorner)
         {
-            ShowPopup(texts.BreakTitle, texts.BreakMessage, hideAfterSeconds, onMonitor);
+            ShowPopup(texts.BreakTitle, texts.BreakMessage, hideAfterSeconds, onMonitor, inCorner);
         }
 
         /// <param name="hideAfterSeconds">0 keeps the popup open until it is clicked.</param>
         /// <param name="onMonitor">Monitor id (see <see cref="Monitors"/>); null = the saved one.</param>
-        private void ShowPopup(string title, string message, int hideAfterSeconds, string onMonitor = null)
+        /// <param name="inCorner">Corner of the monitor; null = the saved one.</param>
+        private void ShowPopup(string title, string message, int hideAfterSeconds, string onMonitor = null, Corner? inCorner = null)
         {
             popup?.Close();
-            popup = new NotificationPopup(title, message, hideAfterSeconds * 1000, onMonitor ?? monitor);
+            popup = new NotificationPopup(title, message, hideAfterSeconds * 1000, onMonitor ?? monitor, inCorner ?? corner);
             popup.FormClosed += (s, e) =>
             {
                 if (s == popup)
@@ -131,7 +134,7 @@ namespace EyeCareReminder
             }
 
             using (settingsForm = new SettingsForm(intervalMinutes, autoHide, autoHideSeconds, language, monitor,
-                Monitors.Connected(), ShowBreakNotification))
+                Monitors.Connected(), corner, ShowBreakNotification))
             {
                 if (settingsForm.ShowDialog() == DialogResult.OK)
                 {
@@ -140,10 +143,12 @@ namespace EyeCareReminder
                     autoHideSeconds = settingsForm.AutoHideSeconds;
                     language = settingsForm.SelectedLanguage;
                     monitor = settingsForm.Monitor;
+                    corner = settingsForm.Corner;
                     Settings.SaveIntervalMinutes(intervalMinutes);
                     Settings.SaveAutoHide(autoHide, autoHideSeconds);
                     Settings.SaveLanguage(language.Code);
                     Settings.SaveMonitor(monitor);
+                    Settings.SaveCorner(corner);
                     ApplyMenuTexts();
                     RestartTimer();
                 }

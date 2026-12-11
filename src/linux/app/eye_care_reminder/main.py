@@ -25,7 +25,7 @@ def main(argv, app_dir):
         return 0
 
     # Under Wayland, run through XWayland when available: only X11 lets the
-    # reminder popup place itself in the bottom-right corner and has a tray.
+    # reminder popup place itself in its corner and has a tray.
     if os.environ.get("WAYLAND_DISPLAY") and os.environ.get("DISPLAY") and "GDK_BACKEND" not in os.environ:
         os.environ["GDK_BACKEND"] = "x11"
 

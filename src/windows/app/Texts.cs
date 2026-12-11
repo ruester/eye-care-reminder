@@ -35,6 +35,11 @@ namespace EyeCareReminder
         public string PrimaryMonitor { get; set; }
         /// <summary>A monitor by its number: "Monitor {0}".</summary>
         public string MonitorName { get; set; }
+        public string CornerLabel { get; set; }
+        public string CornerTopLeft { get; set; }
+        public string CornerTopRight { get; set; }
+        public string CornerBottomLeft { get; set; }
+        public string CornerBottomRight { get; set; }
         public string TestNotification { get; set; }
         public string Save { get; set; }
         public string Cancel { get; set; }

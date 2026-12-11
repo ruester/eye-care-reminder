@@ -1,10 +1,10 @@
-"""Settings dialog: interval, auto-hide time, language (with flags) and the monitor of the popup.
+"""Settings dialog: interval, auto-hide time, language (with flags), and the monitor and corner of the popup.
 Choosing a language translates the dialog right away; "Test notification"
 uses the values entered so far, even unsaved ones (as on Windows)."""
 
 from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, Pango
 
-from . import languages, monitors, painting, settings
+from . import corners, languages, monitors, painting, settings
 
 
 class LanguageComboBox(Gtk.ComboBox):
@@ -39,8 +39,8 @@ class LanguageComboBox(Gtk.ComboBox):
 
 class SettingsDialog(Gtk.Window):
     def __init__(self, current, language, icon, on_test, on_save, version="", connected_monitors=()):
-        """current: Settings; on_test(auto_hide_seconds or 0, texts, monitor); on_save(interval_minutes,
-        auto_hide, auto_hide_seconds, language, monitor); the dialog closes itself. version: shown
+        """current: Settings; on_test(auto_hide_seconds or 0, texts, monitor, corner); on_save(interval_minutes,
+        auto_hide, auto_hide_seconds, language, monitor, corner); the dialog closes itself. version: shown
         small at the bottom left ("v1.3.3"). connected_monitors: monitors.Monitor list; with
         one (or none) the monitor list only offers the primary monitor."""
         super().__init__(title="")
@@ -88,6 +88,13 @@ class SettingsDialog(Gtk.Window):
         self.monitor_input.set_halign(Gtk.Align.START)
         layout.pack_start(self.monitor_input, False, False, 0)
 
+        self.corner_label = self._label(layout)
+        self.corner_label.set_margin_top(12)
+        self.corner_input = Gtk.ComboBoxText()
+        self.corner_input.set_halign(Gtk.Align.START)
+        layout.pack_start(self.corner_input, False, False, 0)
+        self._fill_corners(language.texts, corners.from_setting(current.corner))
+
         # Bottom row: the installed version, small and gray, at the left; the buttons at the right.
         bottom = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         bottom.set_margin_top(18)
@@ -101,7 +108,8 @@ class SettingsDialog(Gtk.Window):
         self.test_button = Gtk.Button()
         self.test_button.connect(
             "clicked", lambda _: self.on_test(self.auto_hide_seconds if self.auto_hide else 0,
-                                              self.selected_language.texts, self.monitor))
+                                              self.selected_language.texts, self.monitor,
+                                              self.corner))
         self.save_button = Gtk.Button(can_default=True)
         self.save_button.get_style_context().add_class("suggested-action")
         self.save_button.connect("clicked", lambda _: self._save())
@@ -144,6 +152,10 @@ class SettingsDialog(Gtk.Window):
             return self.stored_monitor
         return self.monitor_options[index].id
 
+    @property
+    def corner(self):
+        return corners.ALL[max(0, self.corner_input.get_active())]
+
     def apply_texts(self, texts):
         self.set_title(texts.settings_title)
         self.interval_label.set_text(texts.interval_label)
@@ -158,6 +170,8 @@ class SettingsDialog(Gtk.Window):
         self.language_label.set_text(texts.language_label)
         self.monitor_label.set_text(texts.monitor_label)
         self._fill_monitors(texts)
+        self.corner_label.set_text(texts.corner_label)
+        self._fill_corners(texts, self.corner)
         self.test_button.set_label(texts.test_notification)
         self.save_button.set_label(texts.save)
         self.cancel_button.set_label(texts.cancel)
@@ -174,9 +188,16 @@ class SettingsDialog(Gtk.Window):
             self.monitor_input.append_text(option.text)
         self.monitor_input.set_active(min(max(index, 0), len(self.monitor_options) - 1))
 
+    def _fill_corners(self, texts, selected):
+        """(Re)fills the corner list in the given language and selects `selected`."""
+        self.corner_input.remove_all()
+        for corner in corners.ALL:
+            self.corner_input.append_text(corners.text(corner, texts))
+        self.corner_input.set_active(corners.ALL.index(selected))
+
     def _save(self):
         self.on_save(self.interval_minutes, self.auto_hide, self.auto_hide_seconds, self.selected_language,
-                     self.monitor)
+                     self.monitor, self.corner)
         self.destroy()
 
     def _on_key(self, _widget, event):

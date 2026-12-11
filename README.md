@@ -9,7 +9,7 @@ Eye Care Reminder is a lightweight desktop application for Windows and Linux tha
 
 The app is available in English, German, French, Italian, Spanish, Portuguese, Dutch, Norwegian, Swedish, Finnish, Czech, Polish and Croatian. It starts in the language of your system (Windows display language, or the locale on Linux); the settings dialog and the Windows installer have a language switcher.
 
-With several monitors, the settings dialog lets you choose the one the reminder appears on (by default the primary monitor).
+The settings dialog lets you choose the screen corner the reminder appears in (top left, top right, bottom left or bottom right, the default) and, with several monitors, the monitor (by default the primary one).
 
 **Downloads:** [Windows installer (.msi)](https://github.com/ruester/eye-care-reminder/releases/download/v1.4.1/eye-care-reminder-1.4.1-windows-x64.msi) · [Linux installer (.bin)](https://github.com/ruester/eye-care-reminder/releases/download/v1.4.1/eye-care-reminder-1.4.1-linux.bin) · [all releases](https://github.com/ruester/eye-care-reminder/releases)
 
@@ -31,7 +31,7 @@ Supported desktops: **Xfce**, **Ubuntu Unity**, **GNOME**, **KDE Plasma** and th
 | KDE Plasma | system tray (AppIndicator) | |
 | i3 | i3bar's tray | the reminder is placed above i3bar; without `dex` in your i3 config the installer adds the autostart line to it (removed on uninstall) |
 
-The reminder is the app's own popup in the bottom-right corner (on Wayland through XWayland). If that isn't possible, it falls back step by step until one works: the desktop's notification daemon, an installed but not running dunst or mako (started for you, e.g. on a bare i3 or sway), `notify-send`, `kdialog`, an ordinary window and finally `xmessage`. So you get the reminder even on a minimal or broken desktop.
+The reminder is the app's own popup in the chosen screen corner (on Wayland through XWayland). If that isn't possible, it falls back step by step until one works: the desktop's notification daemon, an installed but not running dunst or mako (started for you, e.g. on a bare i3 or sway), `notify-send`, `kdialog`, an ordinary window and finally `xmessage`. So you get the reminder even on a minimal or broken desktop.
 
 Download the `.bin`, make it executable and run it in a terminal (no `sudo` needed):
 

@@ -6,8 +6,8 @@ using System.Windows.Forms;
 namespace EyeCareReminder
 {
     /// <summary>
-    /// Small notification window in the bottom-right corner of the chosen monitor
-    /// (primary by default, see <see cref="Monitors"/>).
+    /// Small notification window in the chosen corner (bottom right by default, see
+    /// <see cref="Corners"/>) of the chosen monitor (primary by default, see <see cref="Monitors"/>).
     /// Drawn by the app itself, so it shows regardless of the Windows notification
     /// settings (Do Not Disturb / Focus Assist suppress tray balloon notifications).
     /// A bar at the bottom counts down the remaining time (full at first, shrinking
@@ -28,6 +28,7 @@ namespace EyeCareReminder
 
         private readonly int timeoutMs;
         private readonly string monitor;
+        private readonly Corner corner;
         private readonly int countdownHeight;
         private readonly Stopwatch elapsed = new Stopwatch();
         private readonly Timer countdownTimer;
@@ -35,9 +36,11 @@ namespace EyeCareReminder
         /// <param name="timeoutMs">Closes the popup after this time and shows a countdown bar;
         /// 0 keeps it open until it is clicked.</param>
         /// <param name="monitor">Stored monitor id (see <see cref="Monitors"/>).</param>
-        public NotificationPopup(string title, string message, int timeoutMs, string monitor)
+        /// <param name="corner">Corner of the monitor's work area.</param>
+        public NotificationPopup(string title, string message, int timeoutMs, string monitor, Corner corner)
         {
             this.monitor = monitor;
+            this.corner = corner;
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
             TopMost = true;
@@ -130,8 +133,7 @@ namespace EyeCareReminder
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
-            var area = Monitors.Find(monitor).WorkingArea;
-            Location = new Point(area.Right - Width - ScreenMargin, area.Bottom - Height - ScreenMargin);
+            Location = Corners.Position(corner, Monitors.Find(monitor).WorkingArea, Size, ScreenMargin);
             if (timeoutMs > 0)
             {
                 elapsed.Start();

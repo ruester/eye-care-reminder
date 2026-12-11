@@ -33,6 +33,7 @@ namespace EyeCareReminder.Tests
             Assert.Equal(60, Settings.LoadAutoHideSeconds());
             Assert.Null(Settings.LoadLanguage());
             Assert.Equal(Monitors.Primary, Settings.LoadMonitor());
+            Assert.Equal(Corner.BottomRight, Settings.LoadCorner());
         }
 
         [Fact]
@@ -43,6 +44,18 @@ namespace EyeCareReminder.Tests
 
             Settings.SaveMonitor(Monitors.Primary);
             Assert.Equal(Monitors.Primary, Settings.LoadMonitor());
+        }
+
+        [Theory]
+        [InlineData("top-left")]
+        [InlineData("top-right")]
+        [InlineData("bottom-left")]
+        [InlineData("bottom-right")]
+        public void CornerRoundTrip(string code)
+        {
+            var corner = Corners.FromSetting(code);
+            Settings.SaveCorner(corner);
+            Assert.Equal(corner, Settings.LoadCorner());
         }
 
         [Fact]
