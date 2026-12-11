@@ -4,7 +4,7 @@
      the tray app -> Czech product language, app language "cs",
   2. upgrades to NewMsi (without a folder) while the app runs -> must succeed without
      reboot, close the app, leave exactly one installed product, keep the app language
-     and stay in the custom folder,
+     and stay in the custom folder (found like for versions up to 1.4.0, which don't store it),
   3. starts the app again and uninstalls while it runs -> must remove everything.
 #>
 param(
@@ -79,9 +79,12 @@ Write-Step "Registered product language: $((Get-InstalledProducts).Language)"
 Assert-AppLanguage 'cs'
 Start-App
 
+# Versions up to 1.4.0 don't store the install folder: test the fallback the upgrade uses for them.
+Remove-ItemProperty 'HKLM:\SOFTWARE\EyeCareReminder' -Name InstallFolder
+
 Write-Step "Upgrading to $NewMsi while the app is running"
 Invoke-Msi '/i' $NewMsi 'upgrade.log'
-Select-String -Path 'upgrade.log' -Pattern 'PREVIOUS(INSTALLFOLDER|APPFOLDER|APPEXE)|SetInstallFolderPrevious|SetPreviousInstallFolder|Property\(S\): INSTALLFOLDER' |
+Select-String -Path 'upgrade.log' -Pattern 'PREVIOUS(INSTALLFOLDER|APPFOLDER)|SetInstallFolderPrevious|SetPreviousInstallFolder|Property\(S\): INSTALLFOLDER' |
     Select-Object -First 30 | ForEach-Object { Write-Host "  log: $($_.Line.Trim())" }
 Assert-AppRunning $false
 $products = Get-InstalledProducts

@@ -103,19 +103,16 @@
 
     <!--
       Upgrade: install into the folder of the installed version, also for silent installs.
-      Versions from 1.4.1 on store it in the registry; for earlier versions the folder of the
-      app exe's component is the fallback (AppSearch runs the searches in this order and a
-      later hit doesn't replace an earlier one). PREVIOUSAPPEXE is only logged.
+      Versions from 1.4.1 on store it in the registry; for earlier versions the fallback is the
+      folder of the app exe's component (a ComponentSearch with Type="file" yields the folder of
+      the key file, Type="directory" yields nothing for a file key path).
     -->
     <Property Id="PREVIOUSINSTALLFOLDER">
       <RegistrySearch Id="PreviousInstallFolder" Root="HKLM" Key="SOFTWARE\EyeCareReminder"
                       Name="InstallFolder" Type="raw" Bitness="always64" />
     </Property>
     <Property Id="PREVIOUSAPPFOLDER">
-      <ComponentSearch Id="PreviousAppComponent" Guid="{6028DE26-5070-5F08-BB69-9F65475043EF}" Type="directory" />
-    </Property>
-    <Property Id="PREVIOUSAPPEXE">
-      <ComponentSearch Id="PreviousAppExe" Guid="{6028DE26-5070-5F08-BB69-9F65475043EF}" Type="file" />
+      <ComponentSearch Id="PreviousAppComponent" Guid="{6028DE26-5070-5F08-BB69-9F65475043EF}" Type="file" />
     </Property>
     <SetProperty Action="SetPreviousInstallFolderFromComponent" Id="PREVIOUSINSTALLFOLDER" Value="[PREVIOUSAPPFOLDER]"
                  After="AppSearch" Sequence="both" Condition="NOT PREVIOUSINSTALLFOLDER AND PREVIOUSAPPFOLDER" />
