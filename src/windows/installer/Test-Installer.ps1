@@ -81,6 +81,8 @@ Start-App
 
 Write-Step "Upgrading to $NewMsi while the app is running"
 Invoke-Msi '/i' $NewMsi 'upgrade.log'
+Select-String -Path 'upgrade.log' -Pattern 'PREVIOUSINSTALLFOLDER|SetInstallFolderPrevious|AppSearch|Property\(S\): INSTALLFOLDER' |
+    Select-Object -First 20 | ForEach-Object { Write-Host "  log: $($_.Line.Trim())" }
 Assert-AppRunning $false
 $products = Get-InstalledProducts
 if ($products.Count -ne 1) { throw "Expected 1 installed product after upgrade, found $($products.Count)" }
@@ -88,8 +90,6 @@ $fileVersion = (Get-Item $exe).VersionInfo.FileVersion
 if (-not $fileVersion.StartsWith($ExpectedVersion)) { throw "Expected version $ExpectedVersion, installed $fileVersion" }
 Assert-AppLanguage 'cs'
 # The upgrade keeps the folder of the installed version.
-Select-String -Path 'upgrade.log' -Pattern 'PREVIOUSINSTALLFOLDER|Property\(S\): INSTALLFOLDER' | Select-Object -First 10 |
-    ForEach-Object { Write-Host "  log: $($_.Line.Trim())" }
 if (Test-Path $defaultFolder) { throw "The upgrade installed into $defaultFolder instead of $folder" }
 
 Write-Step 'Uninstalling while the app is running'
