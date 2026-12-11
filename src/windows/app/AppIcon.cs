@@ -12,5 +12,14 @@ namespace EyeCareReminder
                 return new Icon(stream, size);
             }
         }
+
+        /// <summary>The application icon at the given size as a bitmap (the caller disposes it).</summary>
+        public static Bitmap LoadBitmap(Size size)
+        {
+            using (var icon = Load(size))
+            {
+                return icon.ToBitmap();
+            }
+        }
     }
 }

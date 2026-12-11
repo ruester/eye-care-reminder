@@ -35,6 +35,10 @@ namespace EyeCareReminder
         private readonly Button saveButton;
         private readonly Button cancelButton;
 
+        // Forms and labels don't dispose an icon or font assigned to them: disposed in Dispose(bool).
+        private readonly Icon formIcon;
+        private readonly Font versionFont;
+
         /// <param name="showTestNotification">Shows a sample notification; receives the
         /// auto-hide time currently entered in the dialog in seconds (0 = never hide),
         /// the texts of the selected language, and the selected monitor and corner.</param>
@@ -47,7 +51,8 @@ namespace EyeCareReminder
         {
             storedMonitor = monitor;
             this.connectedMonitors = connectedMonitors;
-            Icon = AppIcon.Load(SystemInformation.IconSize);
+            formIcon = AppIcon.Load(SystemInformation.IconSize);
+            Icon = formIcon;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -144,7 +149,7 @@ namespace EyeCareReminder
                 AutoSize = true,
                 Text = AppVersion.Display(AppVersion.Current),
                 ForeColor = SystemColors.GrayText,
-                Font = new Font(Font.FontFamily, Font.SizeInPoints - 1),
+                Font = versionFont = new Font(Font.FontFamily, Font.SizeInPoints - 1),
                 Anchor = AnchorStyles.Left,
             };
             var bottom = new TableLayoutPanel
@@ -237,6 +242,17 @@ namespace EyeCareReminder
             int widest = names.Max(name => TextRenderer.MeasureText(name, cornerInput.Font).Width);
             cornerInput.Width = widest + SystemInformation.VerticalScrollBarWidth + 12;
             cornerInput.EndUpdate();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            base.Dispose(disposing);
+            if (disposing)
+            {
+                // After the controls that use them.
+                formIcon.Dispose();
+                versionFont.Dispose();
+            }
         }
 
         private static FlowLayoutPanel Row(Control input, Label unit)

@@ -33,6 +33,10 @@ namespace EyeCareReminder
         private readonly Stopwatch elapsed = new Stopwatch();
         private readonly Timer countdownTimer;
 
+        // Controls don't dispose images and fonts assigned to them: disposed in Dispose(bool).
+        private readonly Bitmap iconBitmap;
+        private readonly Font titleFont;
+
         /// <param name="timeoutMs">Closes the popup after this time and shows a countdown bar;
         /// 0 keeps it open until it is clicked.</param>
         /// <param name="monitor">Stored monitor id (see <see cref="Monitors"/>).</param>
@@ -58,6 +62,8 @@ namespace EyeCareReminder
             // the countdown bar sits in the extra bottom padding.
             Padding = new Padding(0, 0, 1, 1 + countdownHeight);
             Cursor = Cursors.Hand;
+            iconBitmap = AppIcon.LoadBitmap(new Size(48, 48));
+            titleFont = new Font(Font.FontFamily, Font.Size * 1.15f, FontStyle.Bold);
 
             var layout = new TableLayoutPanel
             {
@@ -71,7 +77,7 @@ namespace EyeCareReminder
 
             var icon = new PictureBox
             {
-                Image = AppIcon.Load(new Size(48, 48)).ToBitmap(),
+                Image = iconBitmap,
                 SizeMode = PictureBoxSizeMode.Zoom,
                 Size = new Size(48, 48),
                 Margin = new Padding(0, 0, 12, 0),
@@ -89,7 +95,7 @@ namespace EyeCareReminder
             {
                 Text = title,
                 AutoSize = true,
-                Font = new Font(Font.FontFamily, Font.Size * 1.15f, FontStyle.Bold),
+                Font = titleFont,
                 Margin = new Padding(0, 0, 0, 4),
             });
             text.Controls.Add(new Label
@@ -184,6 +190,12 @@ namespace EyeCareReminder
                 countdownTimer.Dispose();
             }
             base.Dispose(disposing);
+            if (disposing)
+            {
+                // After the controls that use them.
+                iconBitmap.Dispose();
+                titleFont.Dispose();
+            }
         }
 
         private void CloseOnClick(Control control)

@@ -190,6 +190,7 @@ namespace EyeCareReminder
             reminderTimer.Dispose();
             trayIcon.Visible = false;
             trayIcon.Dispose();
+            trayIcon.Icon.Dispose(); // NotifyIcon doesn't dispose it
             base.ExitThreadCore();
         }
     }
