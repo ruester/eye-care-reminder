@@ -7,6 +7,7 @@
   <String Id="LanguageDlgDescription" Value="Kies de taal van Eye Care Reminder." />
   <String Id="LanguageDlgLabel" Value="&amp;Taal:" />
   <String Id="LanguageDlgHint" Value="Je kunt de taal later wijzigen in de instellingen van Eye Care Reminder." />
+  <String Id="UpgradeFolderLabel" Value="Eye Care Reminder is al geïnstalleerd en wordt bijgewerkt in deze map:" />
   <String Id="LaunchApp" Value="Eye Care Reminder starten" />
   <String Id="ShortcutDescription" Value="Herinnert je eraan je ogen rust te geven" />
   <String Id="DowngradeError" Value="Er is al een nieuwere versie van [ProductName] geïnstalleerd." />

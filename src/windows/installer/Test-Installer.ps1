@@ -1,9 +1,10 @@
 <#
   Installer test used by CI (Windows, elevated):
-  1. installs OldMsi with the Czech language transform and starts the tray app
-     -> Czech product language, app language "cs",
-  2. upgrades to NewMsi while the app runs -> must succeed without reboot,
-     close the app, leave exactly one installed product and keep the app language,
+  1. installs OldMsi with the Czech language transform into a custom folder and starts
+     the tray app -> Czech product language, app language "cs",
+  2. upgrades to NewMsi (without a folder) while the app runs -> must succeed without
+     reboot, close the app, leave exactly one installed product, keep the app language
+     and stay in the custom folder,
   3. starts the app again and uninstalls while it runs -> must remove everything.
 #>
 param(
@@ -13,7 +14,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$exe = Join-Path $env:ProgramFiles 'Eye Care Reminder\EyeCareReminder.exe'
+$folder = Join-Path $env:ProgramFiles 'Eye Care Reminder Test Folder'
+$exe = Join-Path $folder 'EyeCareReminder.exe'
+$defaultFolder = Join-Path $env:ProgramFiles 'Eye Care Reminder'
 
 function Write-Step([string]$Message) {
     Write-Host "[$(Get-Date -Format 'HH:mm:ss')] $Message"
@@ -67,7 +70,8 @@ function Get-InstalledProducts {
 }
 
 Write-Step "Installing $OldMsi"
-Invoke-Msi '/i' $OldMsi 'install-old.log' 'TRANSFORMS=:1029'
+Invoke-Msi '/i' $OldMsi 'install-old.log' "TRANSFORMS=:1029 INSTALLFOLDER=`"$folder`""
+if (-not (Test-Path $exe)) { throw "$exe not installed" }
 Select-String -Path 'install-old.log' -Pattern 'transform|APPLANGUAGE|ProductLanguage' | Select-Object -First 20 |
     ForEach-Object { Write-Host "  log: $($_.Line.Trim())" }
 Write-Step "Registered product language: $((Get-InstalledProducts).Language)"
@@ -83,12 +87,16 @@ if ($products.Count -ne 1) { throw "Expected 1 installed product after upgrade, 
 $fileVersion = (Get-Item $exe).VersionInfo.FileVersion
 if (-not $fileVersion.StartsWith($ExpectedVersion)) { throw "Expected version $ExpectedVersion, installed $fileVersion" }
 Assert-AppLanguage 'cs'
+# The upgrade keeps the folder of the installed version.
+Select-String -Path 'upgrade.log' -Pattern 'PREVIOUSINSTALLFOLDER|Property\(S\): INSTALLFOLDER' | Select-Object -First 10 |
+    ForEach-Object { Write-Host "  log: $($_.Line.Trim())" }
+if (Test-Path $defaultFolder) { throw "The upgrade installed into $defaultFolder instead of $folder" }
 
 Write-Step 'Uninstalling while the app is running'
 Start-App
 Invoke-Msi '/x' $NewMsi 'uninstall.log'
 Assert-AppRunning $false
-if (Test-Path $exe) { throw "$exe still exists after uninstall" }
+if (Test-Path $folder) { throw "$folder still exists after uninstall" }
 if ((Get-InstalledProducts).Count -ne 0) { throw 'Product still registered after uninstall' }
 Assert-AppLanguage $null
 

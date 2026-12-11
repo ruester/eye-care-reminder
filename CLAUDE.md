@@ -85,7 +85,7 @@ suffixes such as `-rc1`.
     `settings` (`$XDG_CONFIG_HOME/eye-care-reminder/settings.ini`, keys
     `interval_minutes`, `auto_hide`, `auto_hide_seconds`, `language`, `monitor`), `monitors`
     (monitor choice: id = manufacturer + model, ` #<n>` appended if empty or shared; "" =
-    primary; drop-down entries), `timeformat`,
+    primary; drop-down entries and preselection), `timeformat`,
     `countdown`, `main` (`--version`), `desktop` (detection from `XDG_CURRENT_DESKTOP`,
     i3 also via `I3SOCK` without `SWAYSOCK`; Budgie/Flashback/Pantheon aren't GNOME Shell;
     tray kind; i3 work area from `i3-msg -t get_workspaces`, since i3 has no
@@ -172,11 +172,12 @@ suffixes such as `-rc1`.
   (also written by the installer), and the string `Monitor` (a screen's device name such as
   `\\.\DISPLAY2`; missing or empty = primary monitor). "Test notification" uses the auto-hide
   values, the language and the monitor currently selected in the dialog, even if unsaved.
-- Monitor choice (`Monitors.cs`, Linux `monitors.py`): the settings dialog lists "Primary
-  monitor" (default) and, only with more than one monitor, each monitor ("Monitor 2
-  (2560 × 1440)"; Linux adds the model) plus the stored one if it is not connected ("...
-  (not connected)"), so undocking a laptop doesn't lose the choice. With one monitor the list
-  has only "Primary monitor" and saving keeps the stored value.
+- Monitor choice (`Monitors.cs`, Linux `monitors.py`): with one monitor the settings dialog's
+  list has only "Primary monitor"; with more it lists only the monitors, "Monitor 1",
+  "Monitor 2", ... (numbered in device-name order on Windows, GDK order on Linux), nothing
+  else. Preselected: the stored monitor, else (stored "" or not connected) the primary one.
+  While the preselected entry is unchanged, saving keeps the stored value, so "primary"
+  and a monitor that is unplugged right now (undocked laptop) aren't lost.
 
 ## Languages (Windows app and installer; the Linux app has the same languages and texts)
 
@@ -245,6 +246,10 @@ suffixes such as `-rc1`.
 
 ## Windows installer notes
 
+- Upgrades keep the install folder of the installed version: `PREVIOUSINSTALLFOLDER`
+  (`ComponentSearch` for the exe's component, whose GUID is written out in `Package.wxs`
+  and must never change) sets `INSTALLFOLDER` (UI and silent installs); the wizard then
+  skips `InstallDirDlg` and `LanguageDlg` shows the folder (`UpgradeFolderLabel`).
 - The MSI installs to `Program Files\Eye Care Reminder`, adds a Start menu
   shortcut, registers autostart for all users
   (`HKLM\...\CurrentVersion\Run`).
@@ -256,8 +261,8 @@ suffixes such as `-rc1`.
   `CloseTrayApp` when scheduled early (error 2613). `MSIRESTARTMANAGERCONTROL=Disable`
   avoids the "files in use" prompt.
 - CI tests this with `src/windows/installer/Test-Installer.ps1`: installs a
-  0.0.0 build with the Czech transform (`TRANSFORMS=:1029`, checks app
-  language `cs`; the uninstall entry always shows the base language 1033), starts the app, upgrades to the current build (language must be
+  0.0.0 build into a custom folder with the Czech transform (`TRANSFORMS=:1029`, checks app
+  language `cs`; the uninstall entry always shows the base language 1033), starts the app, upgrades to the current build (language and folder must be
   kept) and uninstalls, each while the app is running (no reboot, no leftovers,
   one product entry).
   Non-tag CI builds are versioned `0.0.<run number>` so the upgrade is real.

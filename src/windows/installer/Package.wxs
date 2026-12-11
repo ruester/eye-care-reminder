@@ -6,7 +6,8 @@
   Installs to Program Files\Eye Care Reminder, adds a Start menu shortcut and
   starts the tray app for every user at logon. The setup wizard (WixUI_InstallDir
   without the license page, plus a page to choose the app language) ends with a
-  "Completed" page that can launch the app.
+  "Completed" page that can launch the app. Upgrades keep the folder of the installed
+  version: the folder page is skipped and the language page shows the folder.
 
   Localization: Build-Msi.ps1 builds this file once per culture with
   l10n/<culture>.wxl (!(loc.*) strings) and embeds the differences as language
@@ -43,7 +44,9 @@
     </StandardDirectory>
 
     <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
-      <Component>
+      <!-- The GUID WiX derived from the path in this file up to version 1.4.0, written out
+           because PreviousInstallFolder finds earlier installations by it: never change it. -->
+      <Component Guid="6028de26-5070-5f08-bb69-9f65475043ef">
         <File Id="AppExe" Source="!(bindpath.payload)\EyeCareReminder.exe" KeyPath="yes">
           <Shortcut Id="StartMenuShortcut"
                     Directory="ProgramMenuFolder"
@@ -92,6 +95,16 @@
                  After="SetAppLanguageFormerDutch" Sequence="first"
                  Condition="PREVIOUSAPPLANGUAGE = &quot;fr-BE&quot;" />
 
+    <!--
+      Upgrade: install into the folder of the installed version (found through the app exe's
+      component, so it works for every earlier version), also for silent installs.
+    -->
+    <Property Id="PREVIOUSINSTALLFOLDER">
+      <ComponentSearch Id="PreviousInstallFolder" Guid="6028de26-5070-5f08-bb69-9f65475043ef" Type="directory" />
+    </Property>
+    <SetProperty Action="SetInstallFolderPrevious" Id="INSTALLFOLDER" Value="[PREVIOUSINSTALLFOLDER]"
+                 After="AppSearch" Sequence="both" Condition="PREVIOUSINSTALLFOLDER AND NOT Installed" />
+
     <Feature Id="Main">
       <ComponentGroupRef Id="AppFiles" />
     </Feature>
@@ -116,13 +129,19 @@
       <Custom Action="CloseTrayApp" After="InstallInitialize" />
     </InstallExecuteSequence>
 
-    <!-- Setup wizard: Welcome -> app language -> install folder -> Install -> Completed (no license page). -->
+    <!--
+      Setup wizard: Welcome -> app language -> install folder -> Install -> Completed (no license
+      page). Upgrades skip the install folder page (the language page shows the folder).
+    -->
     <UI>
       <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
       <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="LanguageDlg" Order="99" />
       <Publish Dialog="LanguageDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" />
-      <Publish Dialog="LanguageDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" />
+      <Publish Dialog="LanguageDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" Condition="NOT PREVIOUSINSTALLFOLDER" />
+      <Publish Dialog="LanguageDlg" Control="Next" Event="NewDialog" Value="VerifyReadyDlg" Condition="PREVIOUSINSTALLFOLDER" />
       <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="LanguageDlg" Order="99" />
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="LanguageDlg" Order="99"
+               Condition="PREVIOUSINSTALLFOLDER AND NOT Installed" />
 
       <!-- Same layout as the WixUI pages. List order and codes as in src/windows/app/Language.cs. -->
       <Dialog Id="LanguageDlg" Width="370" Height="270" Title="!(loc.InstallDirDlg_Title)">
@@ -155,6 +174,11 @@
           </ComboBox>
         </Control>
         <Control Id="Hint" Type="Text" X="20" Y="104" Width="330" Height="30" NoPrefix="yes" Text="!(loc.LanguageDlgHint)" />
+        <!-- Upgrade: the folder of the installed version, which can't be changed. -->
+        <Control Id="UpgradeFolderLabel" Type="Text" X="20" Y="144" Width="330" Height="30" NoPrefix="yes" Hidden="yes"
+                 ShowCondition="PREVIOUSINSTALLFOLDER" Text="!(loc.UpgradeFolderLabel)" />
+        <Control Id="UpgradeFolder" Type="Text" X="20" Y="176" Width="330" Height="40" NoPrefix="yes" Hidden="yes"
+                 ShowCondition="PREVIOUSINSTALLFOLDER" Text="[INSTALLFOLDER]" />
       </Dialog>
 
       <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchApplication"

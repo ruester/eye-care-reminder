@@ -7,6 +7,7 @@
   <String Id="LanguageDlgDescription" Value="Scegli la lingua di Eye Care Reminder." />
   <String Id="LanguageDlgLabel" Value="&amp;Lingua:" />
   <String Id="LanguageDlgHint" Value="Potrai cambiare la lingua in seguito nelle impostazioni di Eye Care Reminder." />
+  <String Id="UpgradeFolderLabel" Value="Eye Care Reminder è già installato e verrà aggiornato in questa cartella:" />
   <String Id="LaunchApp" Value="Avvia Eye Care Reminder" />
   <String Id="ShortcutDescription" Value="Ti ricorda di far riposare gli occhi" />
   <String Id="DowngradeError" Value="Una versione più recente di [ProductName] è già installata." />
