@@ -81,8 +81,8 @@ Start-App
 
 Write-Step "Upgrading to $NewMsi while the app is running"
 Invoke-Msi '/i' $NewMsi 'upgrade.log'
-Select-String -Path 'upgrade.log' -Pattern 'PREVIOUSINSTALLFOLDER|SetInstallFolderPrevious|AppSearch|Property\(S\): INSTALLFOLDER' |
-    Select-Object -First 20 | ForEach-Object { Write-Host "  log: $($_.Line.Trim())" }
+Select-String -Path 'upgrade.log' -Pattern 'PREVIOUS(INSTALLFOLDER|APPFOLDER|APPEXE)|SetInstallFolderPrevious|SetPreviousInstallFolder|Property\(S\): INSTALLFOLDER' |
+    Select-Object -First 30 | ForEach-Object { Write-Host "  log: $($_.Line.Trim())" }
 Assert-AppRunning $false
 $products = Get-InstalledProducts
 if ($products.Count -ne 1) { throw "Expected 1 installed product after upgrade, found $($products.Count)" }

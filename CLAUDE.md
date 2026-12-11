@@ -247,8 +247,9 @@ suffixes such as `-rc1`.
 ## Windows installer notes
 
 - Upgrades keep the install folder of the installed version: `PREVIOUSINSTALLFOLDER`
-  (`ComponentSearch` for the exe's component, whose GUID is written out in `Package.wxs`
-  and must never change) sets `INSTALLFOLDER` (UI and silent installs); the wizard then
+  (from 1.4.1 on the value `InstallFolder` in `HKLM\SOFTWARE\EyeCareReminder`; for earlier
+  versions a `ComponentSearch` for the exe's component, whose GUID is written out in
+  `Package.wxs` and must never change) sets `INSTALLFOLDER` (UI and silent installs); the wizard then
   skips `InstallDirDlg` and `LanguageDlg` shows the folder (`UpgradeFolderLabel`).
 - The MSI installs to `Program Files\Eye Care Reminder`, adds a Start menu
   shortcut, registers autostart for all users

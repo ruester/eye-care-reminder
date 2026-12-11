@@ -45,8 +45,8 @@
 
     <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
       <!-- The GUID WiX derived from the path in this file up to version 1.4.0, written out
-           because PreviousInstallFolder finds earlier installations by it: never change it. -->
-      <Component Guid="6028de26-5070-5f08-bb69-9f65475043ef">
+           because PreviousAppComponent finds earlier installations by it: never change it. -->
+      <Component Guid="{6028DE26-5070-5F08-BB69-9F65475043EF}">
         <File Id="AppExe" Source="!(bindpath.payload)\EyeCareReminder.exe" KeyPath="yes">
           <Shortcut Id="StartMenuShortcut"
                     Directory="ProgramMenuFolder"
@@ -60,6 +60,12 @@
                        Name="EyeCareReminder"
                        Type="string"
                        Value="&quot;[#AppExe]&quot; --autostart" />
+        <!-- Install folder, read by the next upgrade (PreviousInstallFolder). -->
+        <RegistryValue Root="HKLM"
+                       Key="SOFTWARE\EyeCareReminder"
+                       Name="InstallFolder"
+                       Type="string"
+                       Value="[INSTALLFOLDER]" />
       </Component>
       <Component>
         <File Source="!(bindpath.payload)\EyeCareReminder.exe.config" />
@@ -96,14 +102,25 @@
                  Condition="PREVIOUSAPPLANGUAGE = &quot;fr-BE&quot;" />
 
     <!--
-      Upgrade: install into the folder of the installed version (found through the app exe's
-      component, so it works for every earlier version), also for silent installs.
+      Upgrade: install into the folder of the installed version, also for silent installs.
+      Versions from 1.4.1 on store it in the registry; for earlier versions the folder of the
+      app exe's component is the fallback (AppSearch runs the searches in this order and a
+      later hit doesn't replace an earlier one). PREVIOUSAPPEXE is only logged.
     -->
     <Property Id="PREVIOUSINSTALLFOLDER">
-      <ComponentSearch Id="PreviousInstallFolder" Guid="6028de26-5070-5f08-bb69-9f65475043ef" Type="directory" />
+      <RegistrySearch Id="PreviousInstallFolder" Root="HKLM" Key="SOFTWARE\EyeCareReminder"
+                      Name="InstallFolder" Type="raw" Bitness="always64" />
     </Property>
+    <Property Id="PREVIOUSAPPFOLDER">
+      <ComponentSearch Id="PreviousAppComponent" Guid="{6028DE26-5070-5F08-BB69-9F65475043EF}" Type="directory" />
+    </Property>
+    <Property Id="PREVIOUSAPPEXE">
+      <ComponentSearch Id="PreviousAppExe" Guid="{6028DE26-5070-5F08-BB69-9F65475043EF}" Type="file" />
+    </Property>
+    <SetProperty Action="SetPreviousInstallFolderFromComponent" Id="PREVIOUSINSTALLFOLDER" Value="[PREVIOUSAPPFOLDER]"
+                 After="AppSearch" Sequence="both" Condition="NOT PREVIOUSINSTALLFOLDER AND PREVIOUSAPPFOLDER" />
     <SetProperty Action="SetInstallFolderPrevious" Id="INSTALLFOLDER" Value="[PREVIOUSINSTALLFOLDER]"
-                 After="AppSearch" Sequence="both" Condition="PREVIOUSINSTALLFOLDER AND NOT Installed" />
+                 After="SetPreviousInstallFolderFromComponent" Sequence="both" Condition="PREVIOUSINSTALLFOLDER AND NOT Installed" />
 
     <Feature Id="Main">
       <ComponentGroupRef Id="AppFiles" />
