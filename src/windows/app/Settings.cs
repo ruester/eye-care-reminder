@@ -58,7 +58,7 @@ namespace EyeCareReminder
 
         public static void SaveLanguage(string code) => SaveString(LanguageValueName, code);
 
-        /// <summary>The stored monitor (a screen's device name), or "" for the primary monitor.</summary>
+        /// <summary>The stored monitor id (see <see cref="Monitors"/>), or "" for the primary monitor.</summary>
         public static string LoadMonitor() => LoadString(MonitorValueName) ?? Monitors.Primary;
 
         public static void SaveMonitor(string id) => SaveString(MonitorValueName, id ?? Monitors.Primary);

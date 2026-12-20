@@ -86,12 +86,17 @@ suffixes such as `-rc1`.
     `interval_minutes`, `auto_hide`, `auto_hide_seconds`, `language`, `monitor`, `corner`), `corners`
     (popup corner: codes `top-left`/`top-right`/`bottom-left`/`bottom-right`, default and
     unknown = bottom right; dialog order; position in a work area), `monitors`
-    (monitor choice: id = manufacturer + model, ` #<n>` appended if empty or shared; "" =
-    primary; drop-down entries and preselection), `timeformat`,
+    (monitor choice: id from the EDID, see `edid`, else GDK's manufacturer + model, ` #<n>`
+    appended if empty or shared; "" = primary; drop-down entries and preselection; the
+    manufacturer + model ids of versions up to 1.5 still match and are migrated), `edid`
+    (monitor id from an EDID: PNP vendor + product code + `-serial`, e.g. `DEL4123-7Y2KX13`;
+    same rules and test cases as `Edid.cs`), `timeformat`,
     `countdown`, `main` (`--version`), `desktop` (detection from `XDG_CURRENT_DESKTOP`,
     i3 also via `I3SOCK` without `SWAYSOCK`; Budgie/Flashback/Pantheon aren't GNOME Shell;
     tray kind; i3 work area from `i3-msg -t get_workspaces`, since i3 has no
     `_NET_WORKAREA`), `fallback` (fallback commands and notification daemons to start).
+  - `x11_edid` (ctypes, libX11/libXrandr: the RandR `EDID` property of each connected output;
+    GTK 3 on X11 only reports the vendor code and the output name, which is GDK's model there).
   - GTK modules: `app` (Gtk.Application `io.github.ruester.EyeCareReminder`: single
     instance per session, a second start opens the settings unless `--autostart`; a
     wall-clock check every 5 s shows the reminder, so suspend doesn't delay it),
@@ -171,11 +176,21 @@ suffixes such as `-rc1`.
 - Settings (under `HKCU\Software\EyeCareReminder`, see `Settings.cs`), DWORDs
   `IntervalMinutes` (default 20 (20-20-20 rule), range 1-1440), `AutoHide` (0/1, default 1)
   and `AutoHideSeconds` (default 60, range 1-300), and the string `Language`
-  (also written by the installer), and the string `Monitor` (a screen's device name such as
-  `\\.\DISPLAY2`; missing or empty = primary monitor), and the string `Corner` (`top-left`,
+  (also written by the installer), and the string `Monitor` (the monitor's id, see below;
+  missing or empty = primary monitor), and the string `Corner` (`top-left`,
   `top-right`, `bottom-left`, `bottom-right`, the same codes as on Linux, see `Corners.cs`;
   missing or unknown = bottom right). "Test notification" uses the auto-hide
   values, the language, the monitor and the corner currently selected in the dialog, even if unsaved.
+- Monitor identity (`Monitors.cs` + `Edid.cs`, Linux `monitors.py` + `edid.py` + `x11_edid.py`):
+  the id comes from the monitor's EDID: PNP vendor + product code + `-serial`
+  (`DEL4123-7Y2KX13`), so a monitor that is unplugged and plugged in again, into any port,
+  gets the reminder again (while unplugged it shows on the primary monitor); ` #<n>` is
+  appended if several connected monitors share an id. Windows reads the EDID from
+  `HKLM\SYSTEM\CurrentControlSet\Enum\DISPLAY\<hardware id>\<instance>\Device Parameters\EDID`
+  (path from `EnumDisplayDevices` with `EDD_GET_DEVICE_INTERFACE_NAME`). Without an EDID
+  the id is the device name (Windows) or GDK's manufacturer + model (Linux), which was the
+  id of every monitor up to version 1.5: those stored ids still match and are replaced by
+  the EDID id at startup and before each reminder once that monitor is connected.
 - Monitor choice (`Monitors.cs`, Linux `monitors.py`): with one monitor the settings dialog's
   list has only "Primary monitor"; with more it lists only the monitors, "Monitor 1",
   "Monitor 2", ... (numbered in device-name order on Windows, GDK order on Linux), nothing
@@ -231,7 +246,8 @@ suffixes such as `-rc1`.
 
 - `src/windows/tests` tests the app's helpers, not the UI: `TimeFormat`
   (interval texts, tray tooltip <= 63 chars), `Countdown` (popup countdown
-  bar), `Settings` (defaults, ranges, round trip), `Monitors` (monitor list entries), `Corners`
+  bar), `Settings` (defaults, ranges, round trip), `Monitors` (monitor list entries, ids, migration,
+  EDID registry path; one test runs the real lookup), `Edid`, `Corners`
   (codes, popup position) and
   `Program.ShouldOpenSettings`. Put new logic into such UI-free helpers so it
   can be tested; the app exposes internals via `InternalsVisibleTo`.

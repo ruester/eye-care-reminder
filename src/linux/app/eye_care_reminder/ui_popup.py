@@ -28,7 +28,7 @@ import time
 
 from gi.repository import Gdk, Gio, GLib, Gtk, Pango
 
-from . import APP_NAME, corners, countdown, desktop, fallback, monitors, painting
+from . import APP_NAME, corners, countdown, desktop, edid, fallback, monitors, painting, x11_edid
 
 SCREEN_MARGIN = 12
 COUNTDOWN_TICK_MS = 30
@@ -66,12 +66,15 @@ def _i3_work_area(monitor):
 
 
 def connected_monitors(display=None):
-    """The connected monitors (monitors.Monitor) in GDK order."""
+    """The connected monitors (monitors.Monitor) in GDK order; on X11 identified by their EDID
+    (GDK's model is the RandR output name there)."""
     display = display or Gdk.Display.get_default()
+    edids = x11_edid.output_edids(display.get_name()) if "X11" in type(display).__name__ else {}
     details = []
     for index in range(display.get_n_monitors()):
         monitor = display.get_monitor(index)
-        details.append((monitor.get_manufacturer(), monitor.get_model(), monitor.is_primary()))
+        details.append((edid.identify(edids.get(monitor.get_model())), monitor.get_manufacturer(),
+                        monitor.get_model(), monitor.is_primary()))
     return monitors.monitors(details)
 
 

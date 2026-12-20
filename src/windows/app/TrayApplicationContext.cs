@@ -40,6 +40,7 @@ namespace EyeCareReminder
                 Settings.SaveIntervalMinutes(intervalMinutes);
                 Settings.SaveAutoHide(autoHide, autoHideSeconds);
             }
+            MigrateMonitor();
 
             var menu = new ContextMenuStrip();
             settingsItem = new ToolStripMenuItem(null, null, (s, e) => ShowSettings());
@@ -93,8 +94,27 @@ namespace EyeCareReminder
             }
         }
 
+        /// <summary>
+        /// Replaces a stored device name of versions up to 1.5 by the monitor's id once that
+        /// monitor is connected (see <see cref="Monitors"/>).
+        /// </summary>
+        private void MigrateMonitor()
+        {
+            if (string.IsNullOrEmpty(monitor))
+            {
+                return;
+            }
+            string migrated = Monitors.Migrate(Monitors.Connected(), monitor);
+            if (migrated != monitor)
+            {
+                monitor = migrated;
+                Settings.SaveMonitor(monitor);
+            }
+        }
+
         private void ShowReminder()
         {
+            MigrateMonitor();
             ShowBreakNotification();
             RestartTimer();
         }

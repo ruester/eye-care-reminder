@@ -10,7 +10,7 @@ import time
 
 from gi.repository import Gdk, Gio, GLib, Gtk
 
-from . import APP_ID, languages, main, painting, should_open_settings, timeformat, ui_popup
+from . import APP_ID, languages, main, monitors, painting, should_open_settings, timeformat, ui_popup
 from .session_lock import UnlockWatcher
 from .settings import Settings
 from .ui_settings import SettingsDialog
@@ -53,6 +53,7 @@ class EyeCareReminderApp(Gtk.Application):
         first_run = not self.settings.exists
         if first_run:
             self.settings.save()
+        self._migrate_monitor()
 
         self.tray = Tray(self.icon_path, self.show_settings, self.show_reminder, self.exit)
         self.tray.set_texts(self.language.texts)
@@ -82,7 +83,25 @@ class EyeCareReminderApp(Gtk.Application):
         self.tray.set_next_break(timeformat.tray_text(next_break, texts, self.time_format),
                                  texts.next_break_at.format(timeformat.time_of_day(next_break, self.time_format)))
 
+    def _migrate_monitor(self):
+        """Replaces a stored monitor id of versions up to 1.5 by the current one once that
+        monitor is connected (see monitors.py)."""
+        if not self.settings.monitor:
+            return
+        try:
+            migrated = monitors.migrate(self.settings.monitor, ui_popup.connected_monitors())
+        except Exception as error:  # noqa: BLE001 - never stop the reminder for this
+            print("eye-care-reminder: cannot list the monitors: %s" % error)
+            return
+        if migrated != self.settings.monitor:
+            self.settings.monitor = migrated
+            try:
+                self.settings.save()
+            except OSError as error:
+                print("eye-care-reminder: cannot save the settings: %s" % error)
+
     def show_reminder(self):
+        self._migrate_monitor()
         self.show_break_notification(self._hide_after_seconds(), self.language.texts, self.settings.monitor,
                                      self.settings.corner)
         self.restart_timer()
