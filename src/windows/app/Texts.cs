@@ -20,6 +20,8 @@ namespace EyeCareReminder
         public string MenuSettings { get; set; }
         public string MenuBreakNow { get; set; }
         public string MenuExit { get; set; }
+        /// <summary>Tray menu entry once an update is downloaded: "&amp;Update to version {0}" ({0} = "1.6.0").</summary>
+        public string MenuInstallUpdate { get; set; }
         public string NextBreakAt { get; set; }
 
         // Settings dialog
@@ -49,6 +51,9 @@ namespace EyeCareReminder
         public string BreakMessage { get; set; }
         public string RunningTitle { get; set; }
         public string RunningMessage { get; set; }
+        public string UpdateTitle { get; set; }
+        /// <summary>Popup text of a downloaded update ({0} = "1.6.0").</summary>
+        public string UpdateMessage { get; set; }
 
         public string FormatMinutes(int count) => Plural.Format(count, PluralRule, Minutes);
 

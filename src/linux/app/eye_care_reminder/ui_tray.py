@@ -52,7 +52,7 @@ def _status_notifier_host():
 
 
 class Tray:
-    def __init__(self, icon_path, on_settings, on_break_now, on_exit):
+    def __init__(self, icon_path, on_settings, on_break_now, on_exit, on_install_update=None):
         self.menu = Gtk.Menu()
         self.next_break_item = Gtk.MenuItem(sensitive=False)
         self.settings_item = Gtk.MenuItem(use_underline=True)
@@ -61,6 +61,9 @@ class Tray:
         self.break_now_item.connect("activate", lambda _: on_break_now())
         self.exit_item = Gtk.MenuItem(use_underline=True)
         self.exit_item.connect("activate", lambda _: on_exit())
+        # Shown once an update is downloaded (set_update).
+        self.update_item = Gtk.MenuItem(use_underline=True)
+        self.update_item.connect("activate", lambda _: on_install_update and on_install_update())
         self.indicator = None
         self.status_icon = None
 
@@ -71,9 +74,11 @@ class Tray:
         if use_app_indicator():
             self.menu.append(self.next_break_item)
             self.menu.append(Gtk.SeparatorMenuItem())
-        for item in (self.settings_item, self.break_now_item, Gtk.SeparatorMenuItem(), self.exit_item):
+        for item in (self.settings_item, self.break_now_item, self.update_item, Gtk.SeparatorMenuItem(),
+                     self.exit_item):
             self.menu.append(item)
         self.menu.show_all()
+        self.update_item.hide()
 
         if use_app_indicator():
             # Icon by name from the app's icons folder: the panel picks the SVG and renders it
@@ -118,6 +123,14 @@ class Tray:
         label.set_markup_with_mnemonic("<b>%s</b>" % GLib.markup_escape_text(mnemonic(texts.menu_settings)))
         self.break_now_item.set_label(mnemonic(texts.menu_break_now))
         self.exit_item.set_label(mnemonic(texts.menu_exit))
+
+    def set_update(self, label):
+        """Shows the "Update to version ..." entry (mnemonic label), or hides it for None."""
+        if label:
+            self.update_item.set_label(label)
+            self.update_item.show()
+        else:
+            self.update_item.hide()
 
     def set_next_break(self, tooltip, next_break_text):
         """tooltip: app name and next break (StatusIcon); next_break_text: menu entry (AppIndicator)."""

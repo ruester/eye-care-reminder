@@ -29,6 +29,8 @@ namespace EyeCareReminder
         private readonly int timeoutMs;
         private readonly string monitor;
         private readonly Corner corner;
+        private readonly Action onClick;
+        private Label closeLabel;
         private readonly int countdownHeight;
         private readonly Stopwatch elapsed = new Stopwatch();
         private readonly Timer countdownTimer;
@@ -41,8 +43,10 @@ namespace EyeCareReminder
         /// 0 keeps it open until it is clicked.</param>
         /// <param name="monitor">Stored monitor id (see <see cref="Monitors"/>).</param>
         /// <param name="corner">Corner of the monitor's work area.</param>
-        public NotificationPopup(string title, string message, int timeoutMs, string monitor, Corner corner)
+        /// <param name="onClick">Runs when the popup is clicked anywhere but on its ✕ (which only closes it); null = none.</param>
+        public NotificationPopup(string title, string message, int timeoutMs, string monitor, Corner corner, Action onClick = null)
         {
+            this.onClick = onClick;
             this.monitor = monitor;
             this.corner = corner;
             FormBorderStyle = FormBorderStyle.None;
@@ -107,7 +111,7 @@ namespace EyeCareReminder
             });
             layout.Controls.Add(text, 1, 0);
 
-            var close = new Label
+            var close = closeLabel = new Label
             {
                 Text = "✕",
                 AutoSize = true,
@@ -200,7 +204,14 @@ namespace EyeCareReminder
 
         private void CloseOnClick(Control control)
         {
-            control.Click += (s, e) => Close();
+            control.Click += (s, e) =>
+            {
+                Close();
+                if (control != closeLabel)
+                {
+                    onClick?.Invoke();
+                }
+            };
             foreach (Control child in control.Controls)
             {
                 CloseOnClick(child);

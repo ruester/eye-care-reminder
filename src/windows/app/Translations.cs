@@ -15,6 +15,7 @@ namespace EyeCareReminder
             MenuSettings = "&Settings...",
             MenuBreakNow = "&Take a break now",
             MenuExit = "E&xit",
+            MenuInstallUpdate = "&Update to version {0}",
             NextBreakAt = "Next break at {0}",
             SettingsTitle = "Eye Care Reminder - Settings",
             IntervalLabel = "Remind me to take an eye break every:",
@@ -39,6 +40,8 @@ namespace EyeCareReminder
             BreakMessage = "Look at something at least 6 meters (20 feet) away for 20 seconds and blink a few times.",
             RunningTitle = "Eye Care Reminder is running",
             RunningMessage = "Your next eye break is at {0}. Click the eye icon in the notification area to change the interval.",
+            UpdateTitle = "Update available",
+            UpdateMessage = "Eye Care Reminder {0} is ready to install. Click here to update now.",
         };
 
         public static readonly Texts German = new Texts
@@ -49,6 +52,7 @@ namespace EyeCareReminder
             MenuSettings = "&Einstellungen...",
             MenuBreakNow = "&Jetzt Pause machen",
             MenuExit = "&Beenden",
+            MenuInstallUpdate = "&Update auf Version {0}",
             NextBreakAt = "Nächste Pause um {0}",
             SettingsTitle = "Eye Care Reminder - Einstellungen",
             IntervalLabel = "An eine Augenpause erinnern alle:",
@@ -73,6 +77,8 @@ namespace EyeCareReminder
             BreakMessage = "Schauen Sie 20 Sekunden lang auf etwas, das mindestens 6 Meter entfernt ist, und blinzeln Sie ein paar Mal.",
             RunningTitle = "Eye Care Reminder läuft",
             RunningMessage = "Ihre nächste Augenpause ist um {0}. Klicken Sie auf das Augensymbol im Infobereich, um das Intervall zu ändern.",
+            UpdateTitle = "Update verfügbar",
+            UpdateMessage = "Eye Care Reminder {0} ist bereit zur Installation. Klicken Sie hier, um jetzt zu aktualisieren.",
         };
 
         public static readonly Texts French = new Texts
@@ -83,6 +89,7 @@ namespace EyeCareReminder
             MenuSettings = "&Paramètres...",
             MenuBreakNow = "&Faire une pause maintenant",
             MenuExit = "&Quitter",
+            MenuInstallUpdate = "&Mettre à jour vers la version {0}",
             NextBreakAt = "Prochaine pause à {0}",
             SettingsTitle = "Eye Care Reminder - Paramètres",
             IntervalLabel = "Me rappeler de reposer mes yeux toutes les :",
@@ -107,6 +114,8 @@ namespace EyeCareReminder
             BreakMessage = "Regardez quelque chose situé à au moins 6 mètres pendant 20 secondes et clignez des yeux plusieurs fois.",
             RunningTitle = "Eye Care Reminder est lancé",
             RunningMessage = "Votre prochaine pause est à {0}. Cliquez sur l'icône de l'œil dans la zone de notification pour modifier l'intervalle.",
+            UpdateTitle = "Mise à jour disponible",
+            UpdateMessage = "Eye Care Reminder {0} est prêt à être installé. Cliquez ici pour mettre à jour maintenant.",
         };
 
         public static readonly Texts Italian = new Texts
@@ -117,6 +126,7 @@ namespace EyeCareReminder
             MenuSettings = "&Impostazioni...",
             MenuBreakNow = "Fai una &pausa adesso",
             MenuExit = "&Esci",
+            MenuInstallUpdate = "&Aggiorna alla versione {0}",
             NextBreakAt = "Prossima pausa alle {0}",
             SettingsTitle = "Eye Care Reminder - Impostazioni",
             IntervalLabel = "Ricordami di fare una pausa per gli occhi ogni:",
@@ -141,6 +151,8 @@ namespace EyeCareReminder
             BreakMessage = "Guarda qualcosa ad almeno 6 metri di distanza per 20 secondi e sbatti le palpebre alcune volte.",
             RunningTitle = "Eye Care Reminder è in esecuzione",
             RunningMessage = "La prossima pausa per gli occhi è alle {0}. Fai clic sull'icona dell'occhio nell'area di notifica per modificare l'intervallo.",
+            UpdateTitle = "Aggiornamento disponibile",
+            UpdateMessage = "Eye Care Reminder {0} è pronto per l'installazione. Fai clic qui per aggiornare ora.",
         };
 
         public static readonly Texts Spanish = new Texts
@@ -151,6 +163,7 @@ namespace EyeCareReminder
             MenuSettings = "&Configuración...",
             MenuBreakNow = "&Tomar un descanso ahora",
             MenuExit = "&Salir",
+            MenuInstallUpdate = "&Actualizar a la versión {0}",
             NextBreakAt = "Próximo descanso a las {0}",
             SettingsTitle = "Eye Care Reminder - Configuración",
             IntervalLabel = "Recordarme descansar la vista cada:",
@@ -175,6 +188,8 @@ namespace EyeCareReminder
             BreakMessage = "Mira algo que esté al menos a 6 metros de distancia durante 20 segundos y parpadea varias veces.",
             RunningTitle = "Eye Care Reminder se está ejecutando",
             RunningMessage = "Tu próximo descanso visual es a las {0}. Haz clic en el icono del ojo en el área de notificación para cambiar el intervalo.",
+            UpdateTitle = "Actualización disponible",
+            UpdateMessage = "Eye Care Reminder {0} está listo para instalarse. Haz clic aquí para actualizar ahora.",
         };
 
         public static readonly Texts Portuguese = new Texts
@@ -185,6 +200,7 @@ namespace EyeCareReminder
             MenuSettings = "&Definições...",
             MenuBreakNow = "&Fazer uma pausa agora",
             MenuExit = "&Sair",
+            MenuInstallUpdate = "&Atualizar para a versão {0}",
             NextBreakAt = "Próxima pausa às {0}",
             SettingsTitle = "Eye Care Reminder - Definições",
             IntervalLabel = "Lembrar-me de fazer uma pausa para os olhos a cada:",
@@ -209,6 +225,8 @@ namespace EyeCareReminder
             BreakMessage = "Olhe para algo a pelo menos 6 metros de distância durante 20 segundos e pestaneje algumas vezes.",
             RunningTitle = "O Eye Care Reminder está em execução",
             RunningMessage = "A sua próxima pausa para os olhos é às {0}. Clique no ícone do olho na área de notificação para alterar o intervalo.",
+            UpdateTitle = "Atualização disponível",
+            UpdateMessage = "O Eye Care Reminder {0} está pronto para ser instalado. Clique aqui para atualizar agora.",
         };
 
         public static readonly Texts Dutch = new Texts
@@ -219,6 +237,7 @@ namespace EyeCareReminder
             MenuSettings = "&Instellingen...",
             MenuBreakNow = "Nu &pauze nemen",
             MenuExit = "&Afsluiten",
+            MenuInstallUpdate = "&Bijwerken naar versie {0}",
             NextBreakAt = "Volgende pauze om {0}",
             SettingsTitle = "Eye Care Reminder - Instellingen",
             IntervalLabel = "Herinner me aan een oogpauze om de:",
@@ -243,6 +262,8 @@ namespace EyeCareReminder
             BreakMessage = "Kijk 20 seconden lang naar iets dat minstens 6 meter verderop is en knipper een paar keer met je ogen.",
             RunningTitle = "Eye Care Reminder is actief",
             RunningMessage = "Je volgende oogpauze is om {0}. Klik op het oogpictogram in het systeemvak om het interval te wijzigen.",
+            UpdateTitle = "Update beschikbaar",
+            UpdateMessage = "Eye Care Reminder {0} is klaar om te installeren. Klik hier om nu bij te werken.",
         };
 
         public static readonly Texts Norwegian = new Texts
@@ -253,6 +274,7 @@ namespace EyeCareReminder
             MenuSettings = "&Innstillinger...",
             MenuBreakNow = "Ta en &pause nå",
             MenuExit = "&Avslutt",
+            MenuInstallUpdate = "&Oppdater til versjon {0}",
             NextBreakAt = "Neste pause kl. {0}",
             SettingsTitle = "Eye Care Reminder - Innstillinger",
             IntervalLabel = "Påminnelse om øyepause med intervall på:",
@@ -277,6 +299,8 @@ namespace EyeCareReminder
             BreakMessage = "Se på noe som er minst 6 meter unna i 20 sekunder, og blunk noen ganger.",
             RunningTitle = "Eye Care Reminder kjører",
             RunningMessage = "Neste øyepause er kl. {0}. Klikk på øyeikonet i varslingsområdet for å endre intervallet.",
+            UpdateTitle = "Oppdatering tilgjengelig",
+            UpdateMessage = "Eye Care Reminder {0} er klar til å installeres. Klikk her for å oppdatere nå.",
         };
 
         public static readonly Texts Swedish = new Texts
@@ -287,6 +311,7 @@ namespace EyeCareReminder
             MenuSettings = "&Inställningar...",
             MenuBreakNow = "Ta en &paus nu",
             MenuExit = "&Avsluta",
+            MenuInstallUpdate = "&Uppdatera till version {0}",
             NextBreakAt = "Nästa paus kl. {0}",
             SettingsTitle = "Eye Care Reminder - Inställningar",
             IntervalLabel = "Påminnelse om ögonpaus med intervallet:",
@@ -311,6 +336,8 @@ namespace EyeCareReminder
             BreakMessage = "Titta på något som är minst 6 meter bort i 20 sekunder och blinka några gånger.",
             RunningTitle = "Eye Care Reminder körs",
             RunningMessage = "Nästa ögonpaus är kl. {0}. Klicka på ögonikonen i meddelandefältet för att ändra intervallet.",
+            UpdateTitle = "Uppdatering tillgänglig",
+            UpdateMessage = "Eye Care Reminder {0} är redo att installeras. Klicka här för att uppdatera nu.",
         };
 
         public static readonly Texts Finnish = new Texts
@@ -321,6 +348,7 @@ namespace EyeCareReminder
             MenuSettings = "&Asetukset...",
             MenuBreakNow = "Pidä &tauko nyt",
             MenuExit = "&Lopeta",
+            MenuInstallUpdate = "Päivitä &versioon {0}",
             NextBreakAt = "Seuraava tauko klo {0}",
             SettingsTitle = "Eye Care Reminder - Asetukset",
             IntervalLabel = "Silmätauon muistutusväli:",
@@ -345,6 +373,8 @@ namespace EyeCareReminder
             BreakMessage = "Katso vähintään 6 metrin päässä olevaa kohdetta 20 sekunnin ajan ja räpäytä silmiä muutaman kerran.",
             RunningTitle = "Eye Care Reminder on käynnissä",
             RunningMessage = "Seuraava silmätauko on klo {0}. Voit muuttaa väliä napsauttamalla silmäkuvaketta ilmaisinalueella.",
+            UpdateTitle = "Päivitys saatavilla",
+            UpdateMessage = "Eye Care Reminder {0} on valmis asennettavaksi. Päivitä nyt napsauttamalla tätä.",
         };
 
         public static readonly Texts Czech = new Texts
@@ -355,6 +385,7 @@ namespace EyeCareReminder
             MenuSettings = "&Nastavení...",
             MenuBreakNow = "&Udělat přestávku hned",
             MenuExit = "U&končit",
+            MenuInstallUpdate = "&Aktualizovat na verzi {0}",
             NextBreakAt = "Další přestávka v {0}",
             SettingsTitle = "Eye Care Reminder - Nastavení",
             IntervalLabel = "Interval připomenutí přestávky pro oči:",
@@ -379,6 +410,8 @@ namespace EyeCareReminder
             BreakMessage = "Dívejte se 20 sekund na něco, co je alespoň 6 metrů daleko, a několikrát mrkněte.",
             RunningTitle = "Eye Care Reminder je spuštěný",
             RunningMessage = "Další přestávka pro oči je v {0}. Interval změníte kliknutím na ikonu oka v oznamovací oblasti.",
+            UpdateTitle = "K dispozici je aktualizace",
+            UpdateMessage = "Eye Care Reminder {0} je připraven k instalaci. Kliknutím sem jej nyní aktualizujete.",
         };
 
         public static readonly Texts Polish = new Texts
@@ -389,6 +422,7 @@ namespace EyeCareReminder
             MenuSettings = "&Ustawienia...",
             MenuBreakNow = "Zrób &przerwę teraz",
             MenuExit = "Za&kończ",
+            MenuInstallUpdate = "&Aktualizuj do wersji {0}",
             NextBreakAt = "Następna przerwa o {0}",
             SettingsTitle = "Eye Care Reminder - Ustawienia",
             IntervalLabel = "Przypominaj o przerwie dla oczu co:",
@@ -413,6 +447,8 @@ namespace EyeCareReminder
             BreakMessage = "Patrz przez 20 sekund na coś oddalonego o co najmniej 6 metrów i kilka razy mrugnij.",
             RunningTitle = "Eye Care Reminder działa",
             RunningMessage = "Następna przerwa dla oczu o {0}. Kliknij ikonę oka w obszarze powiadomień, aby zmienić interwał.",
+            UpdateTitle = "Dostępna aktualizacja",
+            UpdateMessage = "Eye Care Reminder {0} jest gotowy do instalacji. Kliknij tutaj, aby zaktualizować teraz.",
         };
 
         public static readonly Texts Croatian = new Texts
@@ -423,6 +459,7 @@ namespace EyeCareReminder
             MenuSettings = "&Postavke...",
             MenuBreakNow = "Napravi &stanku sada",
             MenuExit = "&Izlaz",
+            MenuInstallUpdate = "Ažu&riraj na verziju {0}",
             NextBreakAt = "Sljedeća stanka u {0}",
             SettingsTitle = "Eye Care Reminder - Postavke",
             IntervalLabel = "Interval podsjetnika na stanku za oči:",
@@ -447,6 +484,8 @@ namespace EyeCareReminder
             BreakMessage = "Gledajte 20 sekundi u nešto što je udaljeno najmanje 6 metara i nekoliko puta trepnite.",
             RunningTitle = "Eye Care Reminder je pokrenut",
             RunningMessage = "Sljedeća stanka za oči je u {0}. Kliknite ikonu oka u području obavijesti da biste promijenili interval.",
+            UpdateTitle = "Dostupno ažuriranje",
+            UpdateMessage = "Eye Care Reminder {0} spreman je za instalaciju. Kliknite ovdje za ažuriranje.",
         };
     }
 }

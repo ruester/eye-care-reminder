@@ -23,6 +23,8 @@ namespace EyeCareReminder
         private readonly ToolStripMenuItem settingsItem;
         private readonly ToolStripMenuItem breakNowItem;
         private readonly ToolStripMenuItem exitItem;
+        private readonly ToolStripMenuItem updateItem;
+        private readonly Updater updater;
         private SettingsForm settingsForm;
         private NotificationPopup popup;
 
@@ -47,8 +49,10 @@ namespace EyeCareReminder
             settingsItem.Font = new System.Drawing.Font(settingsItem.Font, System.Drawing.FontStyle.Bold);
             breakNowItem = new ToolStripMenuItem(null, null, (s, e) => ShowReminder());
             exitItem = new ToolStripMenuItem(null, null, (s, e) => ExitThread());
+            updateItem = new ToolStripMenuItem(null, null, (s, e) => InstallUpdate()) { Visible = false };
             menu.Items.Add(settingsItem);
             menu.Items.Add(breakNowItem);
+            menu.Items.Add(updateItem);
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(exitItem);
             ApplyMenuTexts();
@@ -76,6 +80,10 @@ namespace EyeCareReminder
             showSettingsRegistration = ThreadPool.RegisterWaitForSingleObject(
                 showSettingsSignal, (state, timedOut) => uiContext.Post(_ => ShowSettings(), null),
                 null, Timeout.Infinite, false);
+
+            updater = new Updater(AppVersion.Current);
+            updater.UpdateReady += OnUpdateReady;
+            updater.Start();
 
             // Locking the screen counts as a break: restart the interval on unlock.
             SystemEvents.SessionSwitch += OnSessionSwitch;
@@ -130,10 +138,12 @@ namespace EyeCareReminder
         /// <param name="hideAfterSeconds">0 keeps the popup open until it is clicked.</param>
         /// <param name="onMonitor">Monitor id (see <see cref="Monitors"/>); null = the saved one.</param>
         /// <param name="inCorner">Corner of the monitor; null = the saved one.</param>
-        private void ShowPopup(string title, string message, int hideAfterSeconds, string onMonitor = null, Corner? inCorner = null)
+        /// <param name="onClick">Runs when the popup is clicked (not its ✕).</param>
+        private void ShowPopup(string title, string message, int hideAfterSeconds, string onMonitor = null, Corner? inCorner = null,
+            Action onClick = null)
         {
             popup?.Close();
-            popup = new NotificationPopup(title, message, hideAfterSeconds * 1000, onMonitor ?? monitor, inCorner ?? corner);
+            popup = new NotificationPopup(title, message, hideAfterSeconds * 1000, onMonitor ?? monitor, inCorner ?? corner, onClick);
             popup.FormClosed += (s, e) =>
             {
                 if (s == popup)
@@ -184,6 +194,36 @@ namespace EyeCareReminder
             settingsForm = null;
         }
 
+        /// <summary>
+        /// A newer release is downloaded: offers it in the tray menu and, unless a reminder is
+        /// showing, with a popup for 10 seconds (a click on it installs the update).
+        /// </summary>
+        private void OnUpdateReady(ReleaseAsset release)
+        {
+            updateItem.Visible = true;
+            ApplyMenuTexts();
+            if (popup == null && settingsForm == null)
+            {
+                var texts = language.Texts;
+                ShowPopup(texts.UpdateTitle, string.Format(texts.UpdateMessage, VersionText(release.Version)),
+                    UpdatePopupSeconds, onClick: InstallUpdate);
+            }
+        }
+
+        private void InstallUpdate()
+        {
+            if (!updater.Install())
+            {
+                updateItem.Visible = false;
+                updater.Check(); // download it again
+            }
+        }
+
+        private const int UpdatePopupSeconds = 10;
+
+        /// <summary>"1.6.0".</summary>
+        private static string VersionText(Version version) => AppVersion.Display(version).Substring(1);
+
         /// <summary>An owner with no window: the dialog gets no owner at all.</summary>
         private sealed class NoOwner : IWin32Window
         {
@@ -207,6 +247,10 @@ namespace EyeCareReminder
             settingsItem.Text = texts.MenuSettings;
             breakNowItem.Text = texts.MenuBreakNow;
             exitItem.Text = texts.MenuExit;
+            if (updater?.Ready != null)
+            {
+                updateItem.Text = string.Format(texts.MenuInstallUpdate, VersionText(updater.Ready.Version));
+            }
         }
 
         private void OnSessionSwitch(object sender, SessionSwitchEventArgs e)
@@ -223,6 +267,7 @@ namespace EyeCareReminder
             popup?.Close();
             SystemEvents.SessionSwitch -= OnSessionSwitch;
             showSettingsRegistration.Unregister(null);
+            updater.Dispose();
             reminderTimer.Dispose();
             var icon = trayIcon.Icon; // NotifyIcon neither disposes it nor keeps it after Dispose
             trayIcon.Visible = false;

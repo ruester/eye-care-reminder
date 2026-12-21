@@ -94,7 +94,11 @@ suffixes such as `-rc1`.
     `countdown`, `main` (`--version`), `desktop` (detection from `XDG_CURRENT_DESKTOP`,
     i3 also via `I3SOCK` without `SWAYSOCK`; Budgie/Flashback/Pantheon aren't GNOME Shell;
     tray kind; i3 work area from `i3-msg -t get_workspaces`, since i3 has no
-    `_NET_WORKAREA`), `fallback` (fallback commands and notification daemons to start).
+    `_NET_WORKAREA`), `fallback` (fallback commands and notification daemons to start),
+    `updates` (GitHub release JSON: tag, `.bin` asset, SHA-256 from the asset's `digest`).
+  - `updater` (see "Automatic updates"; only for installs the user can write to, i.e. not
+    root installs in `/opt`): downloads the `.bin` to `$XDG_CACHE_HOME/eye-care-reminder/updates`,
+    shows the update popup and a tray menu entry, runs it with `sh` (log `install.log` there).
   - `x11_edid` (ctypes, libX11/libXrandr: the RandR `EDID` property of each connected output;
     GTK 3 on X11 only reports the vendor code and the output name, which is GDK's model there).
   - GTK modules: `app` (Gtk.Application `io.github.ruester.EyeCareReminder`: single
@@ -159,7 +163,7 @@ suffixes such as `-rc1`.
 - `TrayApplicationContext` owns the tray icon (left click or "Settings..."
   opens `SettingsForm`, which also has a "Test notification" button and shows the installed
   version small at the bottom left, `AppVersion`: "v1.3.3" from the assembly version; menu also
-  has "Take a break now" and "Exit") and a
+  has "Take a break now", "Update to version X" (only once an update is downloaded) and "Exit") and a
   timer that shows a notification every interval. Unlocking the session
   restarts the interval.
 - Notifications are drawn by the app itself (`NotificationPopup`: borderless,
@@ -169,6 +173,13 @@ suffixes such as `-rc1`.
   right to left until it closes). Do not switch back to
   `NotifyIcon.ShowBalloonTip`: Windows 10/11 silently drops those when Do Not
   Disturb / Focus Assist is on or app notifications are disabled.
+- The settings dialog is shown with `ShowDialog(NoOwner.Instance)`: plain `ShowDialog()` makes
+  the active window its owner, which can be an open notification popup, and closing that popup
+  destroyed the dialog with it (v1.5.x bug; `SettingsDialogTests` clicks "Test notification"
+  in the real dialog and checks it stays open).
+- Log file `%LOCALAPPDATA%\EyeCareReminder\EyeCareReminder.log` (`Log.cs`, rotated to
+  `EyeCareReminder.old.log` at 256 KB): startup, unhandled exceptions, monitor lookups (which
+  monitor each popup uses, missing EDIDs), updater. Ask users for it when debugging.
 - Startup: the logon autostart entry passes `--autostart` and the app starts
   silently in the tray. Any other launch (Start menu, installer's "Launch"
   checkbox) opens the settings dialog so the user sees that the app is running
@@ -187,10 +198,22 @@ suffixes such as `-rc1`.
   gets the reminder again (while unplugged it shows on the primary monitor); ` #<n>` is
   appended if several connected monitors share an id. Windows reads the EDID from
   `HKLM\SYSTEM\CurrentControlSet\Enum\DISPLAY\<hardware id>\<instance>\Device Parameters\EDID`
-  (path from `EnumDisplayDevices` with `EDD_GET_DEVICE_INTERFACE_NAME`). Without an EDID
-  the id is the device name (Windows) or GDK's manufacturer + model (Linux), which was the
+  (path from `EnumDisplayDevices` with `EDD_GET_DEVICE_INTERFACE_NAME`). The monitor list is
+  read fresh with `EnumDisplayMonitors` + `GetMonitorInfo` each time (`Screen.AllScreens` is
+  cached by WinForms and misses replugged monitors). Without an EDID the id is the hardware id
+  from the device path (`DEL4123`, not `Default_Monitor`), else the device name (Windows) or GDK's manufacturer + model (Linux), which was the
   id of every monitor up to version 1.5: those stored ids still match and are replaced by
   the EDID id at startup and before each reminder once that monitor is connected.
+- Automatic updates (`Updates.cs` + `Updater.cs`, Linux `updates.py` + `updater.py`): 1 minute
+  after start and then every 12 hours the app asks
+  `https://api.github.com/repos/ruester/eye-care-reminder/releases/latest` (no drafts or
+  prereleases). If its tag is newer, it downloads the platform's asset (`.msi` /
+  `.bin`), checks its SHA-256 against the asset's `digest` (deleted on mismatch), then shows
+  a 10-second popup "Update available" (only if no reminder popup or settings dialog is open)
+  and the tray menu entry "Update to version X". Clicking the popup (not its ✕) or the entry
+  checks the file again and starts the installer (Windows: `msiexec /i`, UAC prompt; the MSI
+  closes the app, its final page can start it again). Development builds (`0.0.x`) never update. Asset names must
+  stay `eye-care-reminder-<version>-windows-x64.msi` / `-linux.bin`.
 - Monitor choice (`Monitors.cs`, Linux `monitors.py`): with one monitor the settings dialog's
   list has only "Primary monitor"; with more it lists only the monitors, "Monitor 1",
   "Monitor 2", ... (numbered in device-name order on Windows, GDK order on Linux), nothing
@@ -248,7 +271,8 @@ suffixes such as `-rc1`.
   (interval texts, tray tooltip <= 63 chars), `Countdown` (popup countdown
   bar), `Settings` (defaults, ranges, round trip), `Monitors` (monitor list entries, ids, migration,
   EDID registry path; one test runs the real lookup), `Edid`, `Corners`
-  (codes, popup position) and
+  (codes, popup position), `Updates` (release JSON parsing, version comparison),
+  `SettingsDialog` (the real dialog and popup on the CI desktop) and
   `Program.ShouldOpenSettings`. Put new logic into such UI-free helpers so it
   can be tested; the app exposes internals via `InternalsVisibleTo`.
 - The test project may use NuGet packages (xunit, Microsoft.NET.Test.Sdk);

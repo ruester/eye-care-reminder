@@ -10,13 +10,15 @@ import time
 
 from gi.repository import Gdk, Gio, GLib, Gtk
 
-from . import APP_ID, languages, main, monitors, painting, should_open_settings, timeformat, ui_popup
+from . import APP_ID, languages, main, monitors, painting, should_open_settings, timeformat, ui_popup, updater
+from .translations import mnemonic
 from .session_lock import UnlockWatcher
 from .settings import Settings
 from .ui_settings import SettingsDialog
 from .ui_tray import Tray
 
 CHECK_SECONDS = 5  # wall-clock check, so the reminder also follows after suspend
+UPDATE_POPUP_SECONDS = 10
 
 
 class EyeCareReminderApp(Gtk.Application):
@@ -31,6 +33,7 @@ class EyeCareReminderApp(Gtk.Application):
         self.settings_dialog = None
         self.next_break = 0.0
         self.time_format = None
+        self.updater = None
 
     @property
     def icon_path(self):
@@ -55,8 +58,10 @@ class EyeCareReminderApp(Gtk.Application):
             self.settings.save()
         self._migrate_monitor()
 
-        self.tray = Tray(self.icon_path, self.show_settings, self.show_reminder, self.exit)
+        self.tray = Tray(self.icon_path, self.show_settings, self.show_reminder, self.exit, self.install_update)
         self.tray.set_texts(self.language.texts)
+        self.updater = updater.Updater(main.read_version(self.app_dir), self.app_dir, self._update_ready)
+        self.updater.start()
         self.restart_timer()
         GLib.timeout_add_seconds(CHECK_SECONDS, self._check)
         self.unlock_watcher = UnlockWatcher(self.restart_timer)
@@ -109,14 +114,32 @@ class EyeCareReminderApp(Gtk.Application):
     def show_break_notification(self, hide_after_seconds, texts, monitor, corner):
         self.show_popup(texts.break_title, texts.break_message, hide_after_seconds, monitor, corner)
 
-    def show_popup(self, title, message, hide_after_seconds, monitor=None, corner=None):
+    def show_popup(self, title, message, hide_after_seconds, monitor=None, corner=None, on_click=None):
         """hide_after_seconds 0 keeps the popup open until it is clicked; monitor: monitors.py
         id, corner: corners.py code, None = the saved one."""
         if self.popup:
             self.popup.close()
         self.popup = ui_popup.show(title, message, hide_after_seconds * 1000, self.icon_path, self._popup_closed,
                                    self.settings.monitor if monitor is None else monitor,
-                                   self.settings.corner if corner is None else corner)
+                                   self.settings.corner if corner is None else corner, on_click)
+
+    def _update_label(self, texts):
+        version = self.updater.ready.version if self.updater and self.updater.ready else None
+        return mnemonic(texts.menu_install_update.format("%d.%d.%d" % version)) if version else None
+
+    def _update_ready(self, release):
+        """A newer release is downloaded: offers it in the tray menu and, unless a reminder or the
+        settings are showing, with a popup for 10 seconds (a click on it installs the update)."""
+        texts = self.language.texts
+        self.tray.set_update(self._update_label(texts))
+        if self.popup is None and self.settings_dialog is None:
+            self.show_popup(texts.update_title, texts.update_message.format("%d.%d.%d" % release.version),
+                            UPDATE_POPUP_SECONDS, on_click=self.install_update)
+
+    def install_update(self):
+        if not self.updater.install():
+            self.tray.set_update(None)
+            self.updater.check()  # download it again
 
     def _popup_closed(self, popup):
         if self.popup is popup:
@@ -151,6 +174,7 @@ class EyeCareReminderApp(Gtk.Application):
         except OSError as error:
             print("eye-care-reminder: cannot save the settings: %s" % error)
         self.tray.set_texts(language.texts)
+        self.tray.set_update(self._update_label(language.texts))
         self.restart_timer()
 
     def exit(self):

@@ -86,12 +86,15 @@ def _gdk_monitor(monitor_id):
     return monitor or display.get_primary_monitor() or display.get_monitor(0)
 
 
-def show(title, message, timeout_ms, icon_path, on_closed=None, monitor=monitors.PRIMARY, corner=corners.DEFAULT):
+def show(title, message, timeout_ms, icon_path, on_closed=None, monitor=monitors.PRIMARY, corner=corners.DEFAULT,
+         on_click=None):
     """Shows a reminder in a corner (corners.py) of a monitor (monitors.py id); timeout_ms 0
-    keeps it until it is clicked. Returns an object with close()."""
+    keeps it until it is clicked; on_click() runs when the app's own popup is clicked (not its
+    ✕). Returns an object with close()."""
     if own_popups_supported():
         try:
-            popup = NotificationPopup(title, message, timeout_ms, on_closed, monitor=monitor, corner=corner)
+            popup = NotificationPopup(title, message, timeout_ms, on_closed, monitor=monitor, corner=corner,
+                                      on_click=on_click)
             popup.present_without_focus()
             return popup
         except Exception as error:  # noqa: BLE001 - any failure: use the fallbacks
@@ -107,13 +110,14 @@ class NotificationPopup(Gtk.Window):
     _css_installed = False
 
     def __init__(self, title, message, timeout_ms, on_closed=None, managed=False, monitor=monitors.PRIMARY,
-                 corner=corners.DEFAULT):
+                 corner=corners.DEFAULT, on_click=None):
         """managed: an ordinary window handled by the window manager (fallback); monitor: monitors.py id;
         corner: corners.py code."""
         super().__init__(type=Gtk.WindowType.TOPLEVEL if managed else Gtk.WindowType.POPUP)
         self._install_css()
         self.timeout_ms = timeout_ms
         self.on_closed = on_closed
+        self.on_click = on_click
         self.monitor_id = monitor
         self.corner = corner
         self.started = None
@@ -156,7 +160,7 @@ class NotificationPopup(Gtk.Window):
         text.pack_start(message_label, False, False, 0)
         content.pack_start(text, True, True, 0)
 
-        close = Gtk.Label(label="✕")
+        close = self.close_label = Gtk.Label(label="✕")
         close.get_style_context().add_class("dim-label")
         close.set_valign(Gtk.Align.START)
         content.pack_start(close, False, False, 0)
@@ -172,7 +176,7 @@ class NotificationPopup(Gtk.Window):
         self.add(layout)
 
         self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
-        self.connect("button-press-event", lambda *_: self.close())
+        self.connect("button-press-event", self._on_press)
         self.connect("realize", self._on_realize)
         # Wrapped labels get their final height only on allocation: place the popup then.
         self.connect("size-allocate", lambda _, allocation: self._place(allocation.width, allocation.height))
@@ -243,6 +247,16 @@ class NotificationPopup(Gtk.Window):
         cr.set_line_width(1)
         cr.rectangle(0.5, 0.5, widget.get_allocated_width() - 1, widget.get_allocated_height() - 1)
         cr.stroke()
+
+    def _on_press(self, _widget, event):
+        """A click closes the popup; anywhere but on the ✕ it also runs on_click."""
+        x, y = self.close_label.translate_coordinates(self, 0, 0) or (0, 0)
+        allocation = self.close_label.get_allocation()
+        on_close_label = x <= event.x < x + allocation.width and y <= event.y < y + allocation.height
+        self.close()
+        if self.on_click and not on_close_label:
+            self.on_click()
+        return True
 
     def close(self):
         if self.closed:

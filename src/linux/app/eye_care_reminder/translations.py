@@ -22,6 +22,7 @@ class Texts:
     menu_settings: str
     menu_break_now: str
     menu_exit: str
+    menu_install_update: str  # "&Update to version {0}": {0} is a version ("1.6.0")
     next_break_at: str
     # Settings dialog
     settings_title: str
@@ -48,6 +49,8 @@ class Texts:
     break_message: str
     running_title: str
     running_message: str
+    update_title: str
+    update_message: str  # {0} is a version ("1.6.0")
 
     def format_minutes(self, count):
         return format_count(count, self.plural_rule, self.minutes)
@@ -68,6 +71,7 @@ ENGLISH = Texts(
     menu_settings="&Settings...",
     menu_break_now="&Take a break now",
     menu_exit="E&xit",
+    menu_install_update="&Update to version {0}",
     next_break_at="Next break at {0}",
     settings_title="Eye Care Reminder - Settings",
     interval_label="Remind me to take an eye break every:",
@@ -92,6 +96,8 @@ ENGLISH = Texts(
     break_message="Look at something at least 6 meters (20 feet) away for 20 seconds and blink a few times.",
     running_title="Eye Care Reminder is running",
     running_message="Your next eye break is at {0}. Click the eye icon in the notification area to change the interval.",
+    update_title="Update available",
+    update_message="Eye Care Reminder {0} is ready to install. Click here to update now.",
 )
 
 GERMAN = Texts(
@@ -101,6 +107,7 @@ GERMAN = Texts(
     menu_settings="&Einstellungen...",
     menu_break_now="&Jetzt Pause machen",
     menu_exit="&Beenden",
+    menu_install_update="&Update auf Version {0}",
     next_break_at="Nächste Pause um {0}",
     settings_title="Eye Care Reminder - Einstellungen",
     interval_label="An eine Augenpause erinnern alle:",
@@ -125,6 +132,8 @@ GERMAN = Texts(
     break_message="Schauen Sie 20 Sekunden lang auf etwas, das mindestens 6 Meter entfernt ist, und blinzeln Sie ein paar Mal.",
     running_title="Eye Care Reminder läuft",
     running_message="Ihre nächste Augenpause ist um {0}. Klicken Sie auf das Augensymbol im Infobereich, um das Intervall zu ändern.",
+    update_title="Update verfügbar",
+    update_message="Eye Care Reminder {0} ist bereit zur Installation. Klicken Sie hier, um jetzt zu aktualisieren.",
 )
 
 FRENCH = Texts(
@@ -134,6 +143,7 @@ FRENCH = Texts(
     menu_settings="&Paramètres...",
     menu_break_now="&Faire une pause maintenant",
     menu_exit="&Quitter",
+    menu_install_update="&Mettre à jour vers la version {0}",
     next_break_at="Prochaine pause à {0}",
     settings_title="Eye Care Reminder - Paramètres",
     interval_label="Me rappeler de reposer mes yeux toutes les\u00a0:",
@@ -158,6 +168,8 @@ FRENCH = Texts(
     break_message="Regardez quelque chose situé à au moins 6 mètres pendant 20 secondes et clignez des yeux plusieurs fois.",
     running_title="Eye Care Reminder est lancé",
     running_message="Votre prochaine pause est à {0}. Cliquez sur l'icône de l'œil dans la zone de notification pour modifier l'intervalle.",
+    update_title="Mise à jour disponible",
+    update_message="Eye Care Reminder {0} est prêt à être installé. Cliquez ici pour mettre à jour maintenant.",
 )
 
 ITALIAN = Texts(
@@ -167,6 +179,7 @@ ITALIAN = Texts(
     menu_settings="&Impostazioni...",
     menu_break_now="Fai una &pausa adesso",
     menu_exit="&Esci",
+    menu_install_update="&Aggiorna alla versione {0}",
     next_break_at="Prossima pausa alle {0}",
     settings_title="Eye Care Reminder - Impostazioni",
     interval_label="Ricordami di fare una pausa per gli occhi ogni:",
@@ -191,6 +204,8 @@ ITALIAN = Texts(
     break_message="Guarda qualcosa ad almeno 6 metri di distanza per 20 secondi e sbatti le palpebre alcune volte.",
     running_title="Eye Care Reminder è in esecuzione",
     running_message="La prossima pausa per gli occhi è alle {0}. Fai clic sull'icona dell'occhio nell'area di notifica per modificare l'intervallo.",
+    update_title="Aggiornamento disponibile",
+    update_message="Eye Care Reminder {0} è pronto per l'installazione. Fai clic qui per aggiornare ora.",
 )
 
 SPANISH = Texts(
@@ -200,6 +215,7 @@ SPANISH = Texts(
     menu_settings="&Configuración...",
     menu_break_now="&Tomar un descanso ahora",
     menu_exit="&Salir",
+    menu_install_update="&Actualizar a la versión {0}",
     next_break_at="Próximo descanso a las {0}",
     settings_title="Eye Care Reminder - Configuración",
     interval_label="Recordarme descansar la vista cada:",
@@ -224,6 +240,8 @@ SPANISH = Texts(
     break_message="Mira algo que esté al menos a 6 metros de distancia durante 20 segundos y parpadea varias veces.",
     running_title="Eye Care Reminder se está ejecutando",
     running_message="Tu próximo descanso visual es a las {0}. Haz clic en el icono del ojo en el área de notificación para cambiar el intervalo.",
+    update_title="Actualización disponible",
+    update_message="Eye Care Reminder {0} está listo para instalarse. Haz clic aquí para actualizar ahora.",
 )
 
 PORTUGUESE = Texts(
@@ -233,6 +251,7 @@ PORTUGUESE = Texts(
     menu_settings="&Definições...",
     menu_break_now="&Fazer uma pausa agora",
     menu_exit="&Sair",
+    menu_install_update="&Atualizar para a versão {0}",
     next_break_at="Próxima pausa às {0}",
     settings_title="Eye Care Reminder - Definições",
     interval_label="Lembrar-me de fazer uma pausa para os olhos a cada:",
@@ -257,6 +276,8 @@ PORTUGUESE = Texts(
     break_message="Olhe para algo a pelo menos 6 metros de distância durante 20 segundos e pestaneje algumas vezes.",
     running_title="O Eye Care Reminder está em execução",
     running_message="A sua próxima pausa para os olhos é às {0}. Clique no ícone do olho na área de notificação para alterar o intervalo.",
+    update_title="Atualização disponível",
+    update_message="O Eye Care Reminder {0} está pronto para ser instalado. Clique aqui para atualizar agora.",
 )
 
 DUTCH = Texts(
@@ -266,6 +287,7 @@ DUTCH = Texts(
     menu_settings="&Instellingen...",
     menu_break_now="Nu &pauze nemen",
     menu_exit="&Afsluiten",
+    menu_install_update="&Bijwerken naar versie {0}",
     next_break_at="Volgende pauze om {0}",
     settings_title="Eye Care Reminder - Instellingen",
     interval_label="Herinner me aan een oogpauze om de:",
@@ -290,6 +312,8 @@ DUTCH = Texts(
     break_message="Kijk 20 seconden lang naar iets dat minstens 6 meter verderop is en knipper een paar keer met je ogen.",
     running_title="Eye Care Reminder is actief",
     running_message="Je volgende oogpauze is om {0}. Klik op het oogpictogram in het systeemvak om het interval te wijzigen.",
+    update_title="Update beschikbaar",
+    update_message="Eye Care Reminder {0} is klaar om te installeren. Klik hier om nu bij te werken.",
 )
 
 NORWEGIAN = Texts(
@@ -299,6 +323,7 @@ NORWEGIAN = Texts(
     menu_settings="&Innstillinger...",
     menu_break_now="Ta en &pause nå",
     menu_exit="&Avslutt",
+    menu_install_update="&Oppdater til versjon {0}",
     next_break_at="Neste pause kl. {0}",
     settings_title="Eye Care Reminder - Innstillinger",
     interval_label="Påminnelse om øyepause med intervall på:",
@@ -323,6 +348,8 @@ NORWEGIAN = Texts(
     break_message="Se på noe som er minst 6 meter unna i 20 sekunder, og blunk noen ganger.",
     running_title="Eye Care Reminder kjører",
     running_message="Neste øyepause er kl. {0}. Klikk på øyeikonet i varslingsområdet for å endre intervallet.",
+    update_title="Oppdatering tilgjengelig",
+    update_message="Eye Care Reminder {0} er klar til å installeres. Klikk her for å oppdatere nå.",
 )
 
 SWEDISH = Texts(
@@ -332,6 +359,7 @@ SWEDISH = Texts(
     menu_settings="&Inställningar...",
     menu_break_now="Ta en &paus nu",
     menu_exit="&Avsluta",
+    menu_install_update="&Uppdatera till version {0}",
     next_break_at="Nästa paus kl. {0}",
     settings_title="Eye Care Reminder - Inställningar",
     interval_label="Påminnelse om ögonpaus med intervallet:",
@@ -356,6 +384,8 @@ SWEDISH = Texts(
     break_message="Titta på något som är minst 6 meter bort i 20 sekunder och blinka några gånger.",
     running_title="Eye Care Reminder körs",
     running_message="Nästa ögonpaus är kl. {0}. Klicka på ögonikonen i meddelandefältet för att ändra intervallet.",
+    update_title="Uppdatering tillgänglig",
+    update_message="Eye Care Reminder {0} är redo att installeras. Klicka här för att uppdatera nu.",
 )
 
 FINNISH = Texts(
@@ -365,6 +395,7 @@ FINNISH = Texts(
     menu_settings="&Asetukset...",
     menu_break_now="Pidä &tauko nyt",
     menu_exit="&Lopeta",
+    menu_install_update="Päivitä &versioon {0}",
     next_break_at="Seuraava tauko klo {0}",
     settings_title="Eye Care Reminder - Asetukset",
     interval_label="Silmätauon muistutusväli:",
@@ -389,6 +420,8 @@ FINNISH = Texts(
     break_message="Katso vähintään 6 metrin päässä olevaa kohdetta 20 sekunnin ajan ja räpäytä silmiä muutaman kerran.",
     running_title="Eye Care Reminder on käynnissä",
     running_message="Seuraava silmätauko on klo {0}. Voit muuttaa väliä napsauttamalla silmäkuvaketta ilmaisinalueella.",
+    update_title="Päivitys saatavilla",
+    update_message="Eye Care Reminder {0} on valmis asennettavaksi. Päivitä nyt napsauttamalla tätä.",
 )
 
 CZECH = Texts(
@@ -398,6 +431,7 @@ CZECH = Texts(
     menu_settings="&Nastavení...",
     menu_break_now="&Udělat přestávku hned",
     menu_exit="U&končit",
+    menu_install_update="&Aktualizovat na verzi {0}",
     next_break_at="Další přestávka v {0}",
     settings_title="Eye Care Reminder - Nastavení",
     interval_label="Interval připomenutí přestávky pro oči:",
@@ -422,6 +456,8 @@ CZECH = Texts(
     break_message="Dívejte se 20 sekund na něco, co je alespoň 6 metrů daleko, a několikrát mrkněte.",
     running_title="Eye Care Reminder je spuštěný",
     running_message="Další přestávka pro oči je v {0}. Interval změníte kliknutím na ikonu oka v oznamovací oblasti.",
+    update_title="K dispozici je aktualizace",
+    update_message="Eye Care Reminder {0} je připraven k instalaci. Kliknutím sem jej nyní aktualizujete.",
 )
 
 POLISH = Texts(
@@ -431,6 +467,7 @@ POLISH = Texts(
     menu_settings="&Ustawienia...",
     menu_break_now="Zrób &przerwę teraz",
     menu_exit="Za&kończ",
+    menu_install_update="&Aktualizuj do wersji {0}",
     next_break_at="Następna przerwa o {0}",
     settings_title="Eye Care Reminder - Ustawienia",
     interval_label="Przypominaj o przerwie dla oczu co:",
@@ -455,6 +492,8 @@ POLISH = Texts(
     break_message="Patrz przez 20 sekund na coś oddalonego o co najmniej 6 metrów i kilka razy mrugnij.",
     running_title="Eye Care Reminder działa",
     running_message="Następna przerwa dla oczu o {0}. Kliknij ikonę oka w obszarze powiadomień, aby zmienić interwał.",
+    update_title="Dostępna aktualizacja",
+    update_message="Eye Care Reminder {0} jest gotowy do instalacji. Kliknij tutaj, aby zaktualizować teraz.",
 )
 
 CROATIAN = Texts(
@@ -464,6 +503,7 @@ CROATIAN = Texts(
     menu_settings="&Postavke...",
     menu_break_now="Napravi &stanku sada",
     menu_exit="&Izlaz",
+    menu_install_update="Ažu&riraj na verziju {0}",
     next_break_at="Sljedeća stanka u {0}",
     settings_title="Eye Care Reminder - Postavke",
     interval_label="Interval podsjetnika na stanku za oči:",
@@ -488,4 +528,6 @@ CROATIAN = Texts(
     break_message="Gledajte 20 sekundi u nešto što je udaljeno najmanje 6 metara i nekoliko puta trepnite.",
     running_title="Eye Care Reminder je pokrenut",
     running_message="Sljedeća stanka za oči je u {0}. Kliknite ikonu oka u području obavijesti da biste promijenili interval.",
+    update_title="Dostupno ažuriranje",
+    update_message="Eye Care Reminder {0} spreman je za instalaciju. Kliknite ovdje za ažuriranje.",
 )

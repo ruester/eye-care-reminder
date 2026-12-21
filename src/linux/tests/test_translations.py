@@ -58,7 +58,7 @@ class TranslationsTests(unittest.TestCase):
     def test_menu_accelerators(self):
         for name, texts in ALL.items():
             keys = []
-            for field in ("menu_settings", "menu_break_now", "menu_exit"):
+            for field in ("menu_settings", "menu_break_now", "menu_exit", "menu_install_update"):
                 text = getattr(texts, field)
                 with self.subTest(language=name, field=field):
                     self.assertEqual(1, text.count("&"))

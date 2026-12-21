@@ -52,7 +52,7 @@ namespace EyeCareReminder.Tests
         public void MenuAcceleratorsAreDistinct(string code)
         {
             var texts = Languages.Find(code).Texts;
-            var keys = new[] { texts.MenuSettings, texts.MenuBreakNow, texts.MenuExit }
+            var keys = new[] { texts.MenuSettings, texts.MenuBreakNow, texts.MenuExit, texts.MenuInstallUpdate }
                 .Select(t => char.ToLowerInvariant(t[t.IndexOf('&') + 1]));
             Assert.Equal(3, keys.Distinct().Count());
         }

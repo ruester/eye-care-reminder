@@ -18,6 +18,8 @@
   <ItemGroup>
     <Reference Include="System.Drawing" />
     <Reference Include="System.Windows.Forms" />
+    <!-- JavaScriptSerializer for the GitHub release lookup (part of .NET Framework). -->
+    <Reference Include="System.Web.Extensions" />
   </ItemGroup>
 
   <ItemGroup>
