@@ -54,7 +54,7 @@ namespace EyeCareReminder.Tests
             var texts = Languages.Find(code).Texts;
             var keys = new[] { texts.MenuSettings, texts.MenuBreakNow, texts.MenuExit, texts.MenuInstallUpdate }
                 .Select(t => char.ToLowerInvariant(t[t.IndexOf('&') + 1]));
-            Assert.Equal(3, keys.Distinct().Count());
+            Assert.Equal(4, keys.Distinct().Count());
         }
 
         [Theory]
