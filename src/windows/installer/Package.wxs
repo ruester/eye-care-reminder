@@ -70,6 +70,10 @@
       <Component>
         <File Source="!(bindpath.payload)\EyeCareReminder.exe.config" />
       </Component>
+      <!-- MIT license text, which the license requires in every copy. -->
+      <Component>
+        <File Source="!(bindpath.payload)\LICENSE.txt" />
+      </Component>
       <!-- App language of the installing user, read by the app (Settings.cs). -->
       <Component Id="LanguageSetting" Guid="8f3e2a61-4c7d-4b9e-a0f5-2d6c1b8e7a93">
         <RegistryValue Root="HKCU"

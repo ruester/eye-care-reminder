@@ -19,7 +19,10 @@ comments and commit messages (color, center, gray, canceled, meters, license, ..
 ## License
 
 MIT (`LICENSE`, copyright holder Matthias Rüster). The README and the website
-footer link to it.
+footer link to it. Both installers ship it (MSI: `LICENSE.txt` in the install folder,
+copied into the payload by `build-windows`; Linux: `LICENSE` in the app directory). The
+apps contain no third-party code, so they need no license notices in their UI; the MSI
+contains parts of WiX (MS-RL: setup wizard dialogs, util custom action DLL).
 
 ## Repository layout
 

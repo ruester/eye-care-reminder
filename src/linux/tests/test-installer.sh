@@ -86,6 +86,7 @@ echo "== Install the old build (fresh install: the app starts and opens its sett
 sh "$old_bin"
 check "app directory" test -f "$app_dir/eye-care-reminder.py"
 check "uninstaller" test -f "$app_dir/uninstall.sh"
+check "license" grep -q "MIT License" "$app_dir/LICENSE"
 check "launcher" test -x "$launcher"
 check "menu entry" grep -q "^Exec=\"$launcher\"$" "$HOME/.local/share/applications/eye-care-reminder.desktop"
 check "autostart entry" grep -q "^Exec=\"$launcher\" --autostart$" "$HOME/.config/autostart/eye-care-reminder.desktop"

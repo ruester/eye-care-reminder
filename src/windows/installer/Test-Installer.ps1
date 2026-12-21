@@ -72,6 +72,7 @@ function Get-InstalledProducts {
 Write-Step "Installing $OldMsi"
 Invoke-Msi '/i' $OldMsi 'install-old.log' "TRANSFORMS=:1029 INSTALLFOLDER=`"$folder`""
 if (-not (Test-Path $exe)) { throw "$exe not installed" }
+if (-not (Test-Path (Join-Path $folder 'LICENSE.txt'))) { throw 'LICENSE.txt not installed' }
 Select-String -Path 'install-old.log' -Pattern 'transform|APPLANGUAGE|ProductLanguage' | Select-Object -First 20 |
     ForEach-Object { Write-Host "  log: $($_.Line.Trim())" }
 Write-Step "Registered product language: $((Get-InstalledProducts).Language)"

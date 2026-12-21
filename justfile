@@ -28,6 +28,7 @@ build-linux:
     mkdir -p "$stage/app"
     cp -R src/linux/installer "$stage/installer"
     cp -R src/linux/app/. "$stage/app/"
+    cp LICENSE "$stage/app/LICENSE"
     find "$stage" -name __pycache__ -prune -exec rm -rf {} +
     echo "{{version}}" > "$stage/VERSION"
     tar -C "$stage" -czf build/linux/payload.tar.gz .
@@ -62,6 +63,7 @@ test-linux:
 build-windows:
     if (Test-Path build/windows) { Remove-Item -Recurse -Force build/windows }
     dotnet publish src/windows/app/EyeCareReminder.csproj -c Release -o build/windows/payload -p:Version={{version}}
+    Copy-Item LICENSE build/windows/payload/LICENSE.txt
     ./src/windows/installer/Build-Msi.ps1 -Version {{version}} -PayloadDir build/windows/payload -Output {{windows_msi}}
 
 # Run the Windows unit tests with line coverage (report in build/test-results)
