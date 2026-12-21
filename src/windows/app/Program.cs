@@ -39,6 +39,12 @@ namespace EyeCareReminder
                     return;
                 }
 
+                // Errors are logged (Log.FilePath) and the app keeps running in the tray.
+                Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+                Application.ThreadException += (s, e) => Log.Write("Unhandled error: " + e.Exception);
+                AppDomain.CurrentDomain.UnhandledException += (s, e) => Log.Write("Fatal error: " + e.ExceptionObject);
+                Log.Write($"Started {AppVersion.Display(AppVersion.Current)}");
+
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
 

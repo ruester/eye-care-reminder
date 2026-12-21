@@ -139,7 +139,7 @@ namespace EyeCareReminder
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
-            Location = Corners.Position(corner, Monitors.Find(monitor).WorkingArea, Size, ScreenMargin);
+            Location = Corners.Position(corner, Monitors.WorkArea(monitor), Size, ScreenMargin);
             if (timeoutMs > 0)
             {
                 elapsed.Start();

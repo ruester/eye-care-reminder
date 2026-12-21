@@ -162,7 +162,9 @@ namespace EyeCareReminder
             using (settingsForm = new SettingsForm(intervalMinutes, autoHide, autoHideSeconds, language, monitor,
                 Monitors.Connected(), corner, ShowBreakNotification))
             {
-                if (settingsForm.ShowDialog() == DialogResult.OK)
+                // Never owned: ShowDialog() makes the active window the owner, which can be an open
+                // notification popup, and closing that popup would destroy the dialog with it.
+                if (settingsForm.ShowDialog(NoOwner.Instance) == DialogResult.OK)
                 {
                     intervalMinutes = settingsForm.IntervalMinutes;
                     autoHide = settingsForm.AutoHide;
@@ -180,6 +182,14 @@ namespace EyeCareReminder
                 }
             }
             settingsForm = null;
+        }
+
+        /// <summary>An owner with no window: the dialog gets no owner at all.</summary>
+        private sealed class NoOwner : IWin32Window
+        {
+            public static readonly NoOwner Instance = new NoOwner();
+
+            public IntPtr Handle => IntPtr.Zero;
         }
 
         private void RestartTimer()

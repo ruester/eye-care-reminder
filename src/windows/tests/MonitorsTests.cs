@@ -117,6 +117,16 @@ namespace EyeCareReminder.Tests
             Assert.Equal(expected, Monitors.EdidKeyPath(deviceInterfacePath));
         }
 
+        [Theory]
+        [InlineData(@"\\?\DISPLAY#DEL4123#5&1a2b3c&0&UID4352#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}", "DEL4123")]
+        [InlineData(@"\\?\DISPLAY#Default_Monitor#4&abc&0&UID0#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}", null)]
+        [InlineData("", null)]
+        [InlineData(null, null)]
+        public void HardwareId(string deviceInterfacePath, string expected)
+        {
+            Assert.Equal(expected, Monitors.HardwareId(deviceInterfacePath));
+        }
+
         [Fact]
         public void ConnectedMonitorsHaveOneOrNoPrimaryAndDistinctIds()
         {
@@ -127,6 +137,8 @@ namespace EyeCareReminder.Tests
             Assert.True(connected.Count(m => m.IsPrimary) <= 1);
             Assert.Equal(connected.Count, connected.Select(m => m.Id).Distinct().Count());
             Assert.All(connected, m => Assert.False(string.IsNullOrEmpty(m.Id)));
+            Assert.All(connected, m => Assert.False(m.WorkArea.IsEmpty));
+            Assert.Contains(connected, m => m.WorkArea == Monitors.WorkArea(Monitors.Primary));
         }
 
         [Fact]
