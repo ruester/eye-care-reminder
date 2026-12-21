@@ -148,6 +148,9 @@ namespace EyeCareReminder
         /// <summary>The open settings dialog, or null (tests).</summary>
         internal SettingsForm OpenSettingsForm => settingsForm;
 
+        /// <summary>The open notification popup, or null (tests).</summary>
+        internal NotificationPopup OpenPopup => popup;
+
         internal void ShowSettings()
         {
             if (settingsForm != null)
@@ -211,9 +214,10 @@ namespace EyeCareReminder
             SystemEvents.SessionSwitch -= OnSessionSwitch;
             showSettingsRegistration.Unregister(null);
             reminderTimer.Dispose();
+            var icon = trayIcon.Icon; // NotifyIcon neither disposes it nor keeps it after Dispose
             trayIcon.Visible = false;
             trayIcon.Dispose();
-            trayIcon.Icon.Dispose(); // NotifyIcon doesn't dispose it
+            icon?.Dispose();
             base.ExitThreadCore();
         }
     }
