@@ -19,6 +19,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- SettingsDialogTests drives the real settings dialog. -->
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\app\EyeCareReminder.csproj" />
   </ItemGroup>
 

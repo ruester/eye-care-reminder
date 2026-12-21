@@ -189,6 +189,9 @@ namespace EyeCareReminder
             ? storedMonitor
             : monitorOptions[monitorInput.SelectedIndex].Id;
 
+        /// <summary>Clicks "Test notification" (tests).</summary>
+        internal void ClickTestNotification() => testButton.PerformClick();
+
         public Corner Corner => Corners.All[System.Math.Max(0, cornerInput.SelectedIndex)];
 
         private void ApplyTexts(Texts texts)

@@ -145,7 +145,10 @@ namespace EyeCareReminder
             popup.Show();
         }
 
-        private void ShowSettings()
+        /// <summary>The open settings dialog, or null (tests).</summary>
+        internal SettingsForm OpenSettingsForm => settingsForm;
+
+        internal void ShowSettings()
         {
             if (settingsForm != null)
             {

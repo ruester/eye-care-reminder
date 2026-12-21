@@ -8,6 +8,7 @@ namespace EyeCareReminder.Tests
     /// Runs against a throwaway key below HKCU so the real settings of the
     /// developer running the tests stay untouched.
     /// </summary>
+    [Collection(SettingsKeyCollection.Name)]
     public sealed class SettingsTests : IDisposable
     {
         private readonly string originalKeyPath = Settings.KeyPath;
