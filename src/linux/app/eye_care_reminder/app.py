@@ -61,6 +61,8 @@ class EyeCareReminderApp(Gtk.Application):
         self.tray = Tray(self.icon_path, self.show_settings, self.show_reminder, self.exit, self.install_update)
         self.tray.set_texts(self.language.texts)
         self.updater = updater.Updater(main.read_version(self.app_dir), self.app_dir, self._update_ready)
+        # E.g. a check found nothing newer, or the downloaded file vanished.
+        self.updater.listeners.append(lambda: self.tray.set_update(self._update_label(self.language.texts)))
         self.updater.start()
         self.restart_timer()
         GLib.timeout_add_seconds(CHECK_SECONDS, self._check)
@@ -153,7 +155,7 @@ class EyeCareReminderApp(Gtk.Application):
         self.settings_dialog = SettingsDialog(self.settings, self.language, icon,
                                               self.show_break_notification, self._save_settings,
                                               main.display_version(main.read_version(self.app_dir)),
-                                              ui_popup.connected_monitors())
+                                              ui_popup.connected_monitors(), self.updater, self.install_update)
         self.settings_dialog.connect("destroy", self._settings_closed)
         self.add_window(self.settings_dialog)
         self.settings_dialog.present()

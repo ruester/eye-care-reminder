@@ -51,6 +51,14 @@ class Texts:
     running_message: str
     update_title: str
     update_message: str  # {0} is a version ("1.6.0")
+    # Update section of the settings dialog
+    updates_label: str
+    update_up_to_date: str
+    update_checking: str
+    update_available: str  # {0} is a version ("1.6.0")
+    update_check_failed: str
+    update_now: str
+    update_by_administrator: str  # Linux root installs
 
     def format_minutes(self, count):
         return format_count(count, self.plural_rule, self.minutes)
@@ -98,6 +106,13 @@ ENGLISH = Texts(
     running_message="Your next eye break is at {0}. Click the eye icon in the notification area to change the interval.",
     update_title="Update available",
     update_message="Eye Care Reminder {0} is ready to install. Click here to update now.",
+    updates_label="Updates",
+    update_up_to_date="Your version is up to date.",
+    update_checking="Checking for updates...",
+    update_available="Version {0} is available.",
+    update_check_failed="Couldn't check for updates.",
+    update_now="Update now",
+    update_by_administrator="Updates are installed by the administrator.",
 )
 
 GERMAN = Texts(
@@ -134,6 +149,13 @@ GERMAN = Texts(
     running_message="Ihre nächste Augenpause ist um {0}. Klicken Sie auf das Augensymbol im Infobereich, um das Intervall zu ändern.",
     update_title="Update verfügbar",
     update_message="Eye Care Reminder {0} ist bereit zur Installation. Klicken Sie hier, um jetzt zu aktualisieren.",
+    updates_label="Updates",
+    update_up_to_date="Ihre Version ist aktuell.",
+    update_checking="Suche nach Updates...",
+    update_available="Version {0} ist verfügbar.",
+    update_check_failed="Die Suche nach Updates ist fehlgeschlagen.",
+    update_now="Jetzt aktualisieren",
+    update_by_administrator="Updates installiert der Administrator.",
 )
 
 FRENCH = Texts(
@@ -170,6 +192,13 @@ FRENCH = Texts(
     running_message="Votre prochaine pause est à {0}. Cliquez sur l'icône de l'œil dans la zone de notification pour modifier l'intervalle.",
     update_title="Mise à jour disponible",
     update_message="Eye Care Reminder {0} est prêt à être installé. Cliquez ici pour mettre à jour maintenant.",
+    updates_label="Mises à jour",
+    update_up_to_date="Votre version est à jour.",
+    update_checking="Recherche de mises à jour...",
+    update_available="La version {0} est disponible.",
+    update_check_failed="Impossible de rechercher des mises à jour.",
+    update_now="Mettre à jour",
+    update_by_administrator="Les mises à jour sont installées par l'administrateur.",
 )
 
 ITALIAN = Texts(
@@ -206,6 +235,13 @@ ITALIAN = Texts(
     running_message="La prossima pausa per gli occhi è alle {0}. Fai clic sull'icona dell'occhio nell'area di notifica per modificare l'intervallo.",
     update_title="Aggiornamento disponibile",
     update_message="Eye Care Reminder {0} è pronto per l'installazione. Fai clic qui per aggiornare ora.",
+    updates_label="Aggiornamenti",
+    update_up_to_date="La tua versione è aggiornata.",
+    update_checking="Ricerca di aggiornamenti...",
+    update_available="È disponibile la versione {0}.",
+    update_check_failed="Impossibile cercare aggiornamenti.",
+    update_now="Aggiorna ora",
+    update_by_administrator="Gli aggiornamenti sono installati dall'amministratore.",
 )
 
 SPANISH = Texts(
@@ -242,6 +278,13 @@ SPANISH = Texts(
     running_message="Tu próximo descanso visual es a las {0}. Haz clic en el icono del ojo en el área de notificación para cambiar el intervalo.",
     update_title="Actualización disponible",
     update_message="Eye Care Reminder {0} está listo para instalarse. Haz clic aquí para actualizar ahora.",
+    updates_label="Actualizaciones",
+    update_up_to_date="Tu versión está actualizada.",
+    update_checking="Buscando actualizaciones...",
+    update_available="La versión {0} está disponible.",
+    update_check_failed="No se pudo buscar actualizaciones.",
+    update_now="Actualizar ahora",
+    update_by_administrator="Las actualizaciones las instala el administrador.",
 )
 
 PORTUGUESE = Texts(
@@ -278,6 +321,13 @@ PORTUGUESE = Texts(
     running_message="A sua próxima pausa para os olhos é às {0}. Clique no ícone do olho na área de notificação para alterar o intervalo.",
     update_title="Atualização disponível",
     update_message="O Eye Care Reminder {0} está pronto para ser instalado. Clique aqui para atualizar agora.",
+    updates_label="Atualizações",
+    update_up_to_date="A sua versão está atualizada.",
+    update_checking="A procurar atualizações...",
+    update_available="A versão {0} está disponível.",
+    update_check_failed="Não foi possível procurar atualizações.",
+    update_now="Atualizar agora",
+    update_by_administrator="As atualizações são instaladas pelo administrador.",
 )
 
 DUTCH = Texts(
@@ -314,6 +364,13 @@ DUTCH = Texts(
     running_message="Je volgende oogpauze is om {0}. Klik op het oogpictogram in het systeemvak om het interval te wijzigen.",
     update_title="Update beschikbaar",
     update_message="Eye Care Reminder {0} is klaar om te installeren. Klik hier om nu bij te werken.",
+    updates_label="Updates",
+    update_up_to_date="Je versie is up-to-date.",
+    update_checking="Zoeken naar updates...",
+    update_available="Versie {0} is beschikbaar.",
+    update_check_failed="Kan niet zoeken naar updates.",
+    update_now="Nu bijwerken",
+    update_by_administrator="Updates worden door de beheerder geïnstalleerd.",
 )
 
 NORWEGIAN = Texts(
@@ -350,6 +407,13 @@ NORWEGIAN = Texts(
     running_message="Neste øyepause er kl. {0}. Klikk på øyeikonet i varslingsområdet for å endre intervallet.",
     update_title="Oppdatering tilgjengelig",
     update_message="Eye Care Reminder {0} er klar til å installeres. Klikk her for å oppdatere nå.",
+    updates_label="Oppdateringer",
+    update_up_to_date="Versjonen din er oppdatert.",
+    update_checking="Ser etter oppdateringer...",
+    update_available="Versjon {0} er tilgjengelig.",
+    update_check_failed="Kunne ikke se etter oppdateringer.",
+    update_now="Oppdater nå",
+    update_by_administrator="Oppdateringer installeres av administratoren.",
 )
 
 SWEDISH = Texts(
@@ -386,6 +450,13 @@ SWEDISH = Texts(
     running_message="Nästa ögonpaus är kl. {0}. Klicka på ögonikonen i meddelandefältet för att ändra intervallet.",
     update_title="Uppdatering tillgänglig",
     update_message="Eye Care Reminder {0} är redo att installeras. Klicka här för att uppdatera nu.",
+    updates_label="Uppdateringar",
+    update_up_to_date="Din version är aktuell.",
+    update_checking="Söker efter uppdateringar...",
+    update_available="Version {0} finns tillgänglig.",
+    update_check_failed="Det gick inte att söka efter uppdateringar.",
+    update_now="Uppdatera nu",
+    update_by_administrator="Uppdateringar installeras av administratören.",
 )
 
 FINNISH = Texts(
@@ -422,6 +493,13 @@ FINNISH = Texts(
     running_message="Seuraava silmätauko on klo {0}. Voit muuttaa väliä napsauttamalla silmäkuvaketta ilmaisinalueella.",
     update_title="Päivitys saatavilla",
     update_message="Eye Care Reminder {0} on valmis asennettavaksi. Päivitä nyt napsauttamalla tätä.",
+    updates_label="Päivitykset",
+    update_up_to_date="Versiosi on ajan tasalla.",
+    update_checking="Etsitään päivityksiä...",
+    update_available="Versio {0} on saatavilla.",
+    update_check_failed="Päivitysten etsiminen epäonnistui.",
+    update_now="Päivitä nyt",
+    update_by_administrator="Järjestelmänvalvoja asentaa päivitykset.",
 )
 
 CZECH = Texts(
@@ -458,6 +536,13 @@ CZECH = Texts(
     running_message="Další přestávka pro oči je v {0}. Interval změníte kliknutím na ikonu oka v oznamovací oblasti.",
     update_title="K dispozici je aktualizace",
     update_message="Eye Care Reminder {0} je připraven k instalaci. Kliknutím sem jej nyní aktualizujete.",
+    updates_label="Aktualizace",
+    update_up_to_date="Vaše verze je aktuální.",
+    update_checking="Hledání aktualizací...",
+    update_available="Je k dispozici verze {0}.",
+    update_check_failed="Aktualizace se nepodařilo vyhledat.",
+    update_now="Aktualizovat nyní",
+    update_by_administrator="Aktualizace instaluje správce.",
 )
 
 POLISH = Texts(
@@ -494,6 +579,13 @@ POLISH = Texts(
     running_message="Następna przerwa dla oczu o {0}. Kliknij ikonę oka w obszarze powiadomień, aby zmienić interwał.",
     update_title="Dostępna aktualizacja",
     update_message="Eye Care Reminder {0} jest gotowy do instalacji. Kliknij tutaj, aby zaktualizować teraz.",
+    updates_label="Aktualizacje",
+    update_up_to_date="Twoja wersja jest aktualna.",
+    update_checking="Wyszukiwanie aktualizacji...",
+    update_available="Dostępna jest wersja {0}.",
+    update_check_failed="Nie udało się wyszukać aktualizacji.",
+    update_now="Aktualizuj teraz",
+    update_by_administrator="Aktualizacje instaluje administrator.",
 )
 
 CROATIAN = Texts(
@@ -530,4 +622,11 @@ CROATIAN = Texts(
     running_message="Sljedeća stanka za oči je u {0}. Kliknite ikonu oka u području obavijesti da biste promijenili interval.",
     update_title="Dostupno ažuriranje",
     update_message="Eye Care Reminder {0} spreman je za instalaciju. Kliknite ovdje za ažuriranje.",
+    updates_label="Ažuriranja",
+    update_up_to_date="Vaša je verzija ažurna.",
+    update_checking="Traženje ažuriranja...",
+    update_available="Dostupna je verzija {0}.",
+    update_check_failed="Traženje ažuriranja nije uspjelo.",
+    update_now="Ažuriraj sada",
+    update_by_administrator="Ažuriranja instalira administrator.",
 )

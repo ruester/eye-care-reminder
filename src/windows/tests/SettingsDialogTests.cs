@@ -85,6 +85,80 @@ namespace EyeCareReminder.Tests
             Assert.True(result == "open", result + ":\n" + string.Join("\n", events));
         }
 
+        [Fact]
+        public void UpdateSectionShowsTheStateAndOffersADownloadedUpdate()
+        {
+            int installs = 0;
+            var states = new List<string>();
+            var release = new ReleaseAsset(new Version(9, 9, 9), "eye-care-reminder-9.9.9-windows-x64.msi", "https://example.invalid/", null);
+            string result = RunOnStaThread(() =>
+            {
+                var found = new[] { Updater.CheckResult.UpToDate, new Updater.CheckResult(release, false) };
+                int checks = 0;
+                using (var updater = new Updater(new Version(1, 0, 0), () => found[Math.Min(checks++, 1)]))
+                using (var form = new SettingsForm(20, true, 60, Languages.Find("de"), Monitors.Primary,
+                    new MonitorInfo[0], Corner.BottomRight, (a, b, c, d) => { }, updater, () => installs++))
+                {
+                    string outcome = "timed out";
+                    var timer = new System.Windows.Forms.Timer { Interval = 300 };
+                    int tick = 0;
+                    timer.Tick += (s, e) =>
+                    {
+                        tick++;
+                        states.Add($"{updater.State}: {form.UpdateStatus} (button {form.UpdateButtonShown})");
+                        if (updater.State == UpdateState.UpToDate && checks == 1)
+                        {
+                            updater.Check(); // the next check finds 9.9.9
+                        }
+                        else if (updater.State == UpdateState.Available)
+                        {
+                            timer.Stop();
+                            outcome = form.UpdateStatus == "Version 9.9.9 ist verfügbar." && form.UpdateButtonShown
+                                ? "ok" : "wrong section";
+                            form.ClickUpdateNow();
+                            form.Close();
+                        }
+                        else if (tick > 40)
+                        {
+                            timer.Stop();
+                            form.Close();
+                        }
+                    };
+                    timer.Start();
+                    form.ShowDialog(); // opening it checks: never checked before
+                    timer.Dispose();
+                    return outcome;
+                }
+            });
+
+            Assert.True(result == "ok", result + ":\n" + string.Join("\n", states));
+            Assert.Contains(states, line => line.StartsWith("UpToDate: Ihre Version ist aktuell. (button False)"));
+            Assert.Equal(1, installs);
+        }
+
+        [Fact]
+        public void UpdateSectionIsHiddenForDevelopmentBuilds()
+        {
+            string status = RunOnStaThread(() =>
+            {
+                using (var updater = new Updater(new Version(0, 0, 0)))
+                using (var form = new SettingsForm(20, true, 60, Languages.Find("de"), Monitors.Primary,
+                    new MonitorInfo[0], Corner.BottomRight, (a, b, c, d) => { }, updater))
+                {
+                    string shown = "never shown";
+                    form.Shown += (s, e) =>
+                    {
+                        shown = form.UpdateStatus ?? "hidden";
+                        form.Close();
+                    };
+                    form.ShowDialog();
+                    return shown;
+                }
+            });
+
+            Assert.Equal("hidden", status);
+        }
+
         private static string Describe(Form form) =>
             form == null ? "none" : $"0x{form.Handle.ToInt64():X} (owner 0x{GetWindowLong(form.Handle, GWL_HWNDPARENT).ToInt64():X})";
 

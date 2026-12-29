@@ -47,7 +47,8 @@ class UpdaterTests(unittest.TestCase):
 
     def test_discards_a_download_with_the_wrong_digest(self):
         with self.serve(self.digest, payload=b"tampered"):
-            self.assertIsNone(self.updater._find_and_download())
+            with self.assertRaises(updater.DownloadError):
+                self.updater._find_and_download()
         self.assertEqual([], os.listdir(self.updater.folder))
 
     def test_nothing_newer_removes_old_downloads(self):
@@ -75,6 +76,41 @@ class UpdaterTests(unittest.TestCase):
             self.assertFalse(self.updater.install())
         popen.assert_not_called()
         self.assertIsNone(self.updater.ready)
+
+    def test_states(self):
+        changes = []
+        self.updater.listeners.append(lambda: changes.append(self.updater.state))
+        self.assertEqual(updates.NOT_CHECKED, self.updater.state)
+        with mock.patch("threading.Thread") as thread:
+            self.updater.check_if_stale()  # never checked
+            thread.return_value.start.assert_called_once()
+        self.assertEqual(updates.CHECKING, self.updater.state)
+        self.updater._done(None, False)
+        self.assertEqual(updates.UP_TO_DATE, self.updater.state)
+        with mock.patch("threading.Thread") as thread:
+            self.updater.check_if_stale()  # just checked
+            thread.assert_not_called()
+        found = updates.Release((1, 6, 0), "eye-care-reminder-1.6.0-linux.bin", "https://example.invalid/", None)
+        self.updater._done(found, False)
+        self.assertEqual(updates.AVAILABLE, self.updater.state)
+        self.updater._done(None, True)  # offline: the download is still there
+        self.assertEqual(updates.AVAILABLE, self.updater.state)
+        self.updater.ready = None
+        self.updater._done(None, True)
+        self.assertEqual(updates.FAILED, self.updater.state)
+        self.assertEqual([updates.CHECKING, updates.UP_TO_DATE, updates.AVAILABLE, updates.AVAILABLE, updates.FAILED],
+                         changes)
+
+    def test_development_builds_and_root_installs_dont_check(self):
+        development = updater.Updater("0.0.0", self.temp.name, lambda _: None)
+        self.assertEqual(updates.DISABLED, development.state)
+        with mock.patch("os.access", return_value=False):
+            root = updater.Updater("1.5.1", "/opt/eye-care-reminder", lambda _: None)
+        self.assertEqual(updates.BY_ADMINISTRATOR, root.state)
+        with mock.patch("threading.Thread") as thread:
+            development.check()
+            root.check_if_stale()
+            thread.assert_not_called()
 
     def test_cache_folder(self):
         self.assertEqual("/c/eye-care-reminder/updates", updater.cache_folder({"XDG_CACHE_HOME": "/c"}))

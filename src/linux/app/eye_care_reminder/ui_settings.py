@@ -1,10 +1,10 @@
-"""Settings dialog: interval, auto-hide time, language (with flags), and the monitor and corner of the popup.
-Choosing a language translates the dialog right away; "Test notification"
+"""Settings dialog: interval, auto-hide time, language (with flags), the monitor and corner of the popup,
+and the update status (with "Update now" once an update is downloaded). Choosing a language translates the dialog right away; "Test notification"
 uses the values entered so far, even unsaved ones (as on Windows)."""
 
 from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, Pango
 
-from . import corners, languages, monitors, painting, settings
+from . import corners, languages, monitors, painting, settings, updates
 
 
 class LanguageComboBox(Gtk.ComboBox):
@@ -38,12 +38,17 @@ class LanguageComboBox(Gtk.ComboBox):
 
 
 class SettingsDialog(Gtk.Window):
-    def __init__(self, current, language, icon, on_test, on_save, version="", connected_monitors=()):
+    def __init__(self, current, language, icon, on_test, on_save, version="", connected_monitors=(),
+                 updater=None, on_install_update=None):
         """current: Settings; on_test(auto_hide_seconds or 0, texts, monitor, corner); on_save(interval_minutes,
         auto_hide, auto_hide_seconds, language, monitor, corner); the dialog closes itself. version: shown
         small at the bottom left ("v1.3.3"). connected_monitors: monitors.Monitor list; with
-        one (or none) the monitor list only offers the primary monitor."""
+        one (or none) the monitor list only offers the primary monitor. updater: its state is
+        shown and kept current in the update section (hidden without one or for development
+        builds); opening the dialog checks again if the last check is an hour old.
+        on_install_update(): "Update now"."""
         super().__init__(title="")
+        self.updater = updater
         self.stored_monitor = current.monitor
         self.connected_monitors = list(connected_monitors)
         self.monitor_options = []
@@ -95,6 +100,16 @@ class SettingsDialog(Gtk.Window):
         layout.pack_start(self.corner_input, False, False, 0)
         self._fill_corners(language.texts, corners.from_setting(current.corner))
 
+        self.updates_label = self._label(layout)
+        self.updates_label.set_margin_top(12)
+        self.update_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        self.update_status_label = Gtk.Label(xalign=0)
+        self.update_row.pack_start(self.update_status_label, False, False, 0)
+        self.update_button = Gtk.Button()
+        self.update_button.connect("clicked", lambda _: on_install_update and on_install_update())
+        self.update_row.pack_start(self.update_button, False, False, 0)
+        layout.pack_start(self.update_row, False, False, 0)
+
         # Bottom row: the installed version, small and gray, at the left; the buttons at the right.
         bottom = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         bottom.set_margin_top(18)
@@ -124,6 +139,12 @@ class SettingsDialog(Gtk.Window):
         self.set_default(self.save_button)
         self.apply_texts(language.texts)
         layout.show_all()
+        self._apply_update_state()
+        if updater is not None:
+            updater.listeners.append(self._apply_update_state)
+            self.connect("destroy", lambda _: updater.listeners.remove(self._apply_update_state))
+            # After the dialog is up, so a quick result doesn't race its construction.
+            GLib.idle_add(lambda: updater.check_if_stale() and False)
 
     @property
     def interval_minutes(self):
@@ -172,9 +193,27 @@ class SettingsDialog(Gtk.Window):
         self._fill_monitors(texts)
         self.corner_label.set_text(texts.corner_label)
         self._fill_corners(texts, self.corner)
+        self.updates_label.set_text(texts.updates_label)
+        self.update_button.set_label(texts.update_now)
+        self._apply_update_state()
         self.test_button.set_label(texts.test_notification)
         self.save_button.set_label(texts.save)
         self.cancel_button.set_label(texts.cancel)
+
+    @property
+    def update_status(self):
+        """The update section's text, None while it is hidden."""
+        return self.update_status_label.get_text() if self.update_row.get_visible() else None
+
+    def _apply_update_state(self):
+        """Shows the updater's state; hides the section without one (development builds)."""
+        state = self.updater.state if self.updater else updates.DISABLED
+        ready = self.updater.ready if self.updater else None
+        text = updates.status_text(state, ready.version if ready else None, self.selected_language.texts)
+        self.updates_label.set_visible(text is not None)
+        self.update_row.set_visible(text is not None)
+        self.update_status_label.set_text(text or "")
+        self.update_button.set_visible(state == updates.AVAILABLE and ready is not None)
 
     def _fill_monitors(self, texts):
         """(Re)fills the monitor list in the given language, keeping the selection."""

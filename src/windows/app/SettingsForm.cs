@@ -8,8 +8,9 @@ namespace EyeCareReminder
 {
     /// <summary>
     /// Dialog to configure the reminder interval, how long notifications stay, the
-    /// language, and the monitor and corner of the notifications. Choosing a language translates
-    /// the dialog right away.
+    /// language, and the monitor and corner of the notifications, with the update status (and
+    /// "Update now" once an update is downloaded). Choosing a language translates the dialog
+    /// right away.
     /// </summary>
     internal sealed class SettingsForm : Form
     {
@@ -31,6 +32,11 @@ namespace EyeCareReminder
         private int preselectedMonitorIndex;
         private readonly Label cornerLabel;
         private readonly ComboBox cornerInput;
+        private readonly Label updatesLabel;
+        private readonly Label updateStatusLabel;
+        private readonly Button updateButton;
+        private readonly FlowLayoutPanel updateRow;
+        private readonly Updater updater;
         private readonly Button testButton;
         private readonly Button saveButton;
         private readonly Button cancelButton;
@@ -45,11 +51,16 @@ namespace EyeCareReminder
         /// <param name="monitor">The stored monitor (see <see cref="Monitors"/>).</param>
         /// <param name="connectedMonitors">With one (or none), the monitor list only offers the primary monitor.</param>
         /// <param name="corner">The stored corner of the notifications.</param>
+        /// <param name="updater">Its state is shown (and kept current) in the update section; null or
+        /// disabled (development build) hides the section. Opening the dialog checks again if
+        /// the last check is an hour old.</param>
+        /// <param name="installUpdate">"Update now": installs the downloaded update.</param>
         public SettingsForm(int intervalMinutes, bool autoHide, int autoHideSeconds, Language language,
             string monitor, IReadOnlyList<MonitorInfo> connectedMonitors, Corner corner,
-            Action<int, Texts, string, Corner> showTestNotification)
+            Action<int, Texts, string, Corner> showTestNotification, Updater updater = null, Action installUpdate = null)
         {
             storedMonitor = monitor;
+            this.updater = updater;
             this.connectedMonitors = connectedMonitors;
             formIcon = AppIcon.Load(SystemInformation.IconSize);
             Icon = formIcon;
@@ -127,6 +138,20 @@ namespace EyeCareReminder
             layout.Controls.Add(cornerInput);
             FillCorners(language.Texts, corner);
 
+            updatesLabel = new Label { AutoSize = true, Margin = new Padding(3, 15, 3, 9) };
+            layout.Controls.Add(updatesLabel);
+            updateStatusLabel = new Label { AutoSize = true, Anchor = AnchorStyles.Left };
+            updateButton = new Button { AutoSize = true, Margin = new Padding(9, 0, 3, 0) };
+            updateButton.Click += (s, e) => installUpdate?.Invoke();
+            updateRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+            updateRow.Controls.Add(updateStatusLabel);
+            updateRow.Controls.Add(updateButton);
+            layout.Controls.Add(updateRow);
+            if (updater != null)
+            {
+                updater.StateChanged += OnUpdateStateChanged;
+            }
+
             // Shows a sample reminder with the entered values without affecting the timer.
             testButton = new Button { AutoSize = true };
             testButton.Click += (s, e) => showTestNotification(AutoHide ? AutoHideSeconds : 0, SelectedLanguage.Texts, Monitor, Corner);
@@ -187,6 +212,9 @@ namespace EyeCareReminder
             : Monitors.ToStore(storedMonitor, monitorOptions[monitorInput.SelectedIndex].Id,
                 monitorInput.SelectedIndex == preselectedMonitorIndex);
 
+        /// <summary>Clicks "Update now" (tests).</summary>
+        internal void ClickUpdateNow() => updateButton.PerformClick();
+
         /// <summary>Clicks "Test notification" (tests).</summary>
         internal void ClickTestNotification() => testButton.PerformClick();
 
@@ -207,9 +235,42 @@ namespace EyeCareReminder
             FillMonitors(texts);
             cornerLabel.Text = texts.CornerLabel;
             FillCorners(texts, Corner);
+            updatesLabel.Text = texts.UpdatesLabel;
+            updateButton.Text = texts.UpdateNow;
+            ApplyUpdateState(texts);
             testButton.Text = texts.TestNotification;
             saveButton.Text = texts.Save;
             cancelButton.Text = texts.Cancel;
+        }
+
+        /// <summary>The update section's status text, null while it is hidden (tests).</summary>
+        internal string UpdateStatus => updateRow.Visible ? updateStatusLabel.Text : null;
+
+        /// <summary>Whether "Update now" is shown (tests).</summary>
+        internal bool UpdateButtonShown => updateRow.Visible && updateButton.Visible;
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            updater?.CheckIfStale();
+        }
+
+        private void OnUpdateStateChanged()
+        {
+            if (!IsDisposed)
+            {
+                ApplyUpdateState(SelectedLanguage.Texts);
+            }
+        }
+
+        /// <summary>Shows the updater's state; hides the section without one (development builds).</summary>
+        private void ApplyUpdateState(Texts texts)
+        {
+            var state = updater?.State ?? UpdateState.Disabled;
+            string text = Updates.StatusText(state, updater?.Ready?.Version, texts);
+            updatesLabel.Visible = updateRow.Visible = text != null;
+            updateStatusLabel.Text = text ?? "";
+            updateButton.Visible = state == UpdateState.Available && updater.Ready != null;
         }
 
         /// <summary>(Re)fills the monitor list in the given language, keeping the selection.</summary>
@@ -250,6 +311,10 @@ namespace EyeCareReminder
             base.Dispose(disposing);
             if (disposing)
             {
+                if (updater != null)
+                {
+                    updater.StateChanged -= OnUpdateStateChanged;
+                }
                 // After the controls that use them.
                 formIcon.Dispose();
                 versionFont.Dispose();

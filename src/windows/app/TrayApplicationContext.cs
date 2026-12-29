@@ -83,6 +83,12 @@ namespace EyeCareReminder
 
             updater = new Updater(AppVersion.Current);
             updater.UpdateReady += OnUpdateReady;
+            // E.g. a check found nothing newer, or the downloaded file vanished.
+            updater.StateChanged += () =>
+            {
+                updateItem.Visible = updater.Ready != null;
+                ApplyMenuTexts();
+            };
             updater.Start();
 
             // Locking the screen counts as a break: restart the interval on unlock.
@@ -171,7 +177,7 @@ namespace EyeCareReminder
             }
 
             using (settingsForm = new SettingsForm(intervalMinutes, autoHide, autoHideSeconds, language, monitor,
-                Monitors.Connected(), corner, ShowBreakNotification))
+                Monitors.Connected(), corner, ShowBreakNotification, updater, InstallUpdate))
             {
                 // Never owned: ShowDialog() makes the active window the owner, which can be an open
                 // notification popup, and closing that popup would destroy the dialog with it.

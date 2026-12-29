@@ -32,8 +32,51 @@ namespace EyeCareReminder
     /// updates.py): the latest GitHub release of the repository, its version from the tag
     /// ("v1.6.0") and the installer asset of this platform.
     /// </summary>
+    /// <summary>What the update section of the settings dialog shows.</summary>
+    internal enum UpdateState
+    {
+        /// <summary>Development build (0.0.x) or an install the app can't update: no updates.</summary>
+        Disabled,
+        /// <summary>Linux root install: updated by the administrator.</summary>
+        ByAdministrator,
+        NotChecked,
+        Checking,
+        UpToDate,
+        /// <summary>A newer release is downloaded and verified.</summary>
+        Available,
+        Failed,
+    }
+
     internal static class Updates
     {
+        /// <summary>
+        /// The text of the update section; null if the section is hidden. <paramref name="available"/>
+        /// is the downloaded version (state <see cref="UpdateState.Available"/>).
+        /// </summary>
+        public static string StatusText(UpdateState state, Version available, Texts texts)
+        {
+            switch (state)
+            {
+                case UpdateState.ByAdministrator:
+                    return texts.UpdateByAdministrator;
+                case UpdateState.NotChecked:
+                case UpdateState.Checking:
+                    return texts.UpdateChecking;
+                case UpdateState.UpToDate:
+                    return texts.UpdateUpToDate;
+                case UpdateState.Available:
+                    return string.Format(texts.UpdateAvailable, AppVersion.Display(available).Substring(1));
+                case UpdateState.Failed:
+                    return texts.UpdateCheckFailed;
+                default:
+                    return null;
+            }
+        }
+
+        /// <summary>Whether opening the settings should check now: never checked, or the last check is older than <paramref name="maxAge"/>.</summary>
+        public static bool IsStale(DateTime? lastCheck, DateTime now, TimeSpan maxAge) =>
+            lastCheck == null || now - lastCheck.Value >= maxAge || now < lastCheck.Value;
+
         public const string LatestReleaseUrl = "https://api.github.com/repos/ruester/eye-care-reminder/releases/latest";
 
         public static string WindowsAssetName(Version version) =>

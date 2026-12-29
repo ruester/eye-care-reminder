@@ -81,5 +81,30 @@ namespace EyeCareReminder.Tests
         [Fact]
         public void WindowsAssetName() =>
             Assert.Equal("eye-care-reminder-1.6.0-windows-x64.msi", Updates.WindowsAssetName(new Version(1, 6, 0, 0)));
+
+        [Theory]
+        [InlineData("Disabled", null)]
+        [InlineData("NotChecked", "Suche nach Updates...")]
+        [InlineData("Checking", "Suche nach Updates...")]
+        [InlineData("UpToDate", "Ihre Version ist aktuell.")]
+        [InlineData("Available", "Version 1.6.2 ist verfügbar.")]
+        [InlineData("Failed", "Die Suche nach Updates ist fehlgeschlagen.")]
+        [InlineData("ByAdministrator", "Updates installiert der Administrator.")]
+        public void StatusText(string state, string expected)
+        {
+            var parsed = (UpdateState)Enum.Parse(typeof(UpdateState), state);
+            Assert.Equal(expected, Updates.StatusText(parsed, new Version(1, 6, 2), Translations.German));
+        }
+
+        [Fact]
+        public void CheckIsStaleWithoutOrAfterAnHour()
+        {
+            var now = new DateTime(2026, 12, 29, 12, 0, 0);
+            var hour = TimeSpan.FromHours(1);
+            Assert.True(Updates.IsStale(null, now, hour));
+            Assert.False(Updates.IsStale(now.AddMinutes(-59), now, hour));
+            Assert.True(Updates.IsStale(now.AddMinutes(-60), now, hour));
+            Assert.True(Updates.IsStale(now.AddMinutes(5), now, hour)); // clock set back
+        }
     }
 }

@@ -55,6 +55,27 @@ namespace EyeCareReminder
         /// <summary>Popup text of a downloaded update ({0} = "1.6.0").</summary>
         public string UpdateMessage { get; set; }
 
+        /// <summary>Heading of the update section in the settings dialog.</summary>
+        public string UpdatesLabel { get; set; }
+
+        /// <summary>Update section: the latest release is installed.</summary>
+        public string UpdateUpToDate { get; set; }
+
+        /// <summary>Update section: a check or download is running.</summary>
+        public string UpdateChecking { get; set; }
+
+        /// <summary>Update section: "Version {0} is available." ({0} = "1.6.0").</summary>
+        public string UpdateAvailable { get; set; }
+
+        /// <summary>Update section: the last check failed (offline, GitHub unreachable).</summary>
+        public string UpdateCheckFailed { get; set; }
+
+        /// <summary>Button of the update section that installs the downloaded update.</summary>
+        public string UpdateNow { get; set; }
+
+        /// <summary>Update section on Linux root installs, which the app can't update.</summary>
+        public string UpdateByAdministrator { get; set; }
+
         public string FormatMinutes(int count) => Plural.Format(count, PluralRule, Minutes);
 
         public string FormatSeconds(int count) => Plural.Format(count, PluralRule, Seconds);

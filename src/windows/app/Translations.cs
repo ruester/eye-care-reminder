@@ -42,6 +42,13 @@ namespace EyeCareReminder
             RunningMessage = "Your next eye break is at {0}. Click the eye icon in the notification area to change the interval.",
             UpdateTitle = "Update available",
             UpdateMessage = "Eye Care Reminder {0} is ready to install. Click here to update now.",
+            UpdatesLabel = "Updates",
+            UpdateUpToDate = "Your version is up to date.",
+            UpdateChecking = "Checking for updates...",
+            UpdateAvailable = "Version {0} is available.",
+            UpdateCheckFailed = "Couldn't check for updates.",
+            UpdateNow = "Update now",
+            UpdateByAdministrator = "Updates are installed by the administrator.",
         };
 
         public static readonly Texts German = new Texts
@@ -79,6 +86,13 @@ namespace EyeCareReminder
             RunningMessage = "Ihre nächste Augenpause ist um {0}. Klicken Sie auf das Augensymbol im Infobereich, um das Intervall zu ändern.",
             UpdateTitle = "Update verfügbar",
             UpdateMessage = "Eye Care Reminder {0} ist bereit zur Installation. Klicken Sie hier, um jetzt zu aktualisieren.",
+            UpdatesLabel = "Updates",
+            UpdateUpToDate = "Ihre Version ist aktuell.",
+            UpdateChecking = "Suche nach Updates...",
+            UpdateAvailable = "Version {0} ist verfügbar.",
+            UpdateCheckFailed = "Die Suche nach Updates ist fehlgeschlagen.",
+            UpdateNow = "Jetzt aktualisieren",
+            UpdateByAdministrator = "Updates installiert der Administrator.",
         };
 
         public static readonly Texts French = new Texts
@@ -116,6 +130,13 @@ namespace EyeCareReminder
             RunningMessage = "Votre prochaine pause est à {0}. Cliquez sur l'icône de l'œil dans la zone de notification pour modifier l'intervalle.",
             UpdateTitle = "Mise à jour disponible",
             UpdateMessage = "Eye Care Reminder {0} est prêt à être installé. Cliquez ici pour mettre à jour maintenant.",
+            UpdatesLabel = "Mises à jour",
+            UpdateUpToDate = "Votre version est à jour.",
+            UpdateChecking = "Recherche de mises à jour...",
+            UpdateAvailable = "La version {0} est disponible.",
+            UpdateCheckFailed = "Impossible de rechercher des mises à jour.",
+            UpdateNow = "Mettre à jour",
+            UpdateByAdministrator = "Les mises à jour sont installées par l'administrateur.",
         };
 
         public static readonly Texts Italian = new Texts
@@ -153,6 +174,13 @@ namespace EyeCareReminder
             RunningMessage = "La prossima pausa per gli occhi è alle {0}. Fai clic sull'icona dell'occhio nell'area di notifica per modificare l'intervallo.",
             UpdateTitle = "Aggiornamento disponibile",
             UpdateMessage = "Eye Care Reminder {0} è pronto per l'installazione. Fai clic qui per aggiornare ora.",
+            UpdatesLabel = "Aggiornamenti",
+            UpdateUpToDate = "La tua versione è aggiornata.",
+            UpdateChecking = "Ricerca di aggiornamenti...",
+            UpdateAvailable = "È disponibile la versione {0}.",
+            UpdateCheckFailed = "Impossibile cercare aggiornamenti.",
+            UpdateNow = "Aggiorna ora",
+            UpdateByAdministrator = "Gli aggiornamenti sono installati dall'amministratore.",
         };
 
         public static readonly Texts Spanish = new Texts
@@ -190,6 +218,13 @@ namespace EyeCareReminder
             RunningMessage = "Tu próximo descanso visual es a las {0}. Haz clic en el icono del ojo en el área de notificación para cambiar el intervalo.",
             UpdateTitle = "Actualización disponible",
             UpdateMessage = "Eye Care Reminder {0} está listo para instalarse. Haz clic aquí para actualizar ahora.",
+            UpdatesLabel = "Actualizaciones",
+            UpdateUpToDate = "Tu versión está actualizada.",
+            UpdateChecking = "Buscando actualizaciones...",
+            UpdateAvailable = "La versión {0} está disponible.",
+            UpdateCheckFailed = "No se pudo buscar actualizaciones.",
+            UpdateNow = "Actualizar ahora",
+            UpdateByAdministrator = "Las actualizaciones las instala el administrador.",
         };
 
         public static readonly Texts Portuguese = new Texts
@@ -227,6 +262,13 @@ namespace EyeCareReminder
             RunningMessage = "A sua próxima pausa para os olhos é às {0}. Clique no ícone do olho na área de notificação para alterar o intervalo.",
             UpdateTitle = "Atualização disponível",
             UpdateMessage = "O Eye Care Reminder {0} está pronto para ser instalado. Clique aqui para atualizar agora.",
+            UpdatesLabel = "Atualizações",
+            UpdateUpToDate = "A sua versão está atualizada.",
+            UpdateChecking = "A procurar atualizações...",
+            UpdateAvailable = "A versão {0} está disponível.",
+            UpdateCheckFailed = "Não foi possível procurar atualizações.",
+            UpdateNow = "Atualizar agora",
+            UpdateByAdministrator = "As atualizações são instaladas pelo administrador.",
         };
 
         public static readonly Texts Dutch = new Texts
@@ -264,6 +306,13 @@ namespace EyeCareReminder
             RunningMessage = "Je volgende oogpauze is om {0}. Klik op het oogpictogram in het systeemvak om het interval te wijzigen.",
             UpdateTitle = "Update beschikbaar",
             UpdateMessage = "Eye Care Reminder {0} is klaar om te installeren. Klik hier om nu bij te werken.",
+            UpdatesLabel = "Updates",
+            UpdateUpToDate = "Je versie is up-to-date.",
+            UpdateChecking = "Zoeken naar updates...",
+            UpdateAvailable = "Versie {0} is beschikbaar.",
+            UpdateCheckFailed = "Kan niet zoeken naar updates.",
+            UpdateNow = "Nu bijwerken",
+            UpdateByAdministrator = "Updates worden door de beheerder geïnstalleerd.",
         };
 
         public static readonly Texts Norwegian = new Texts
@@ -301,6 +350,13 @@ namespace EyeCareReminder
             RunningMessage = "Neste øyepause er kl. {0}. Klikk på øyeikonet i varslingsområdet for å endre intervallet.",
             UpdateTitle = "Oppdatering tilgjengelig",
             UpdateMessage = "Eye Care Reminder {0} er klar til å installeres. Klikk her for å oppdatere nå.",
+            UpdatesLabel = "Oppdateringer",
+            UpdateUpToDate = "Versjonen din er oppdatert.",
+            UpdateChecking = "Ser etter oppdateringer...",
+            UpdateAvailable = "Versjon {0} er tilgjengelig.",
+            UpdateCheckFailed = "Kunne ikke se etter oppdateringer.",
+            UpdateNow = "Oppdater nå",
+            UpdateByAdministrator = "Oppdateringer installeres av administratoren.",
         };
 
         public static readonly Texts Swedish = new Texts
@@ -338,6 +394,13 @@ namespace EyeCareReminder
             RunningMessage = "Nästa ögonpaus är kl. {0}. Klicka på ögonikonen i meddelandefältet för att ändra intervallet.",
             UpdateTitle = "Uppdatering tillgänglig",
             UpdateMessage = "Eye Care Reminder {0} är redo att installeras. Klicka här för att uppdatera nu.",
+            UpdatesLabel = "Uppdateringar",
+            UpdateUpToDate = "Din version är aktuell.",
+            UpdateChecking = "Söker efter uppdateringar...",
+            UpdateAvailable = "Version {0} finns tillgänglig.",
+            UpdateCheckFailed = "Det gick inte att söka efter uppdateringar.",
+            UpdateNow = "Uppdatera nu",
+            UpdateByAdministrator = "Uppdateringar installeras av administratören.",
         };
 
         public static readonly Texts Finnish = new Texts
@@ -375,6 +438,13 @@ namespace EyeCareReminder
             RunningMessage = "Seuraava silmätauko on klo {0}. Voit muuttaa väliä napsauttamalla silmäkuvaketta ilmaisinalueella.",
             UpdateTitle = "Päivitys saatavilla",
             UpdateMessage = "Eye Care Reminder {0} on valmis asennettavaksi. Päivitä nyt napsauttamalla tätä.",
+            UpdatesLabel = "Päivitykset",
+            UpdateUpToDate = "Versiosi on ajan tasalla.",
+            UpdateChecking = "Etsitään päivityksiä...",
+            UpdateAvailable = "Versio {0} on saatavilla.",
+            UpdateCheckFailed = "Päivitysten etsiminen epäonnistui.",
+            UpdateNow = "Päivitä nyt",
+            UpdateByAdministrator = "Järjestelmänvalvoja asentaa päivitykset.",
         };
 
         public static readonly Texts Czech = new Texts
@@ -412,6 +482,13 @@ namespace EyeCareReminder
             RunningMessage = "Další přestávka pro oči je v {0}. Interval změníte kliknutím na ikonu oka v oznamovací oblasti.",
             UpdateTitle = "K dispozici je aktualizace",
             UpdateMessage = "Eye Care Reminder {0} je připraven k instalaci. Kliknutím sem jej nyní aktualizujete.",
+            UpdatesLabel = "Aktualizace",
+            UpdateUpToDate = "Vaše verze je aktuální.",
+            UpdateChecking = "Hledání aktualizací...",
+            UpdateAvailable = "Je k dispozici verze {0}.",
+            UpdateCheckFailed = "Aktualizace se nepodařilo vyhledat.",
+            UpdateNow = "Aktualizovat nyní",
+            UpdateByAdministrator = "Aktualizace instaluje správce.",
         };
 
         public static readonly Texts Polish = new Texts
@@ -449,6 +526,13 @@ namespace EyeCareReminder
             RunningMessage = "Następna przerwa dla oczu o {0}. Kliknij ikonę oka w obszarze powiadomień, aby zmienić interwał.",
             UpdateTitle = "Dostępna aktualizacja",
             UpdateMessage = "Eye Care Reminder {0} jest gotowy do instalacji. Kliknij tutaj, aby zaktualizować teraz.",
+            UpdatesLabel = "Aktualizacje",
+            UpdateUpToDate = "Twoja wersja jest aktualna.",
+            UpdateChecking = "Wyszukiwanie aktualizacji...",
+            UpdateAvailable = "Dostępna jest wersja {0}.",
+            UpdateCheckFailed = "Nie udało się wyszukać aktualizacji.",
+            UpdateNow = "Aktualizuj teraz",
+            UpdateByAdministrator = "Aktualizacje instaluje administrator.",
         };
 
         public static readonly Texts Croatian = new Texts
@@ -486,6 +570,13 @@ namespace EyeCareReminder
             RunningMessage = "Sljedeća stanka za oči je u {0}. Kliknite ikonu oka u području obavijesti da biste promijenili interval.",
             UpdateTitle = "Dostupno ažuriranje",
             UpdateMessage = "Eye Care Reminder {0} spreman je za instalaciju. Kliknite ovdje za ažuriranje.",
+            UpdatesLabel = "Ažuriranja",
+            UpdateUpToDate = "Vaša je verzija ažurna.",
+            UpdateChecking = "Traženje ažuriranja...",
+            UpdateAvailable = "Dostupna je verzija {0}.",
+            UpdateCheckFailed = "Traženje ažuriranja nije uspjelo.",
+            UpdateNow = "Ažuriraj sada",
+            UpdateByAdministrator = "Ažuriranja instalira administrator.",
         };
     }
 }

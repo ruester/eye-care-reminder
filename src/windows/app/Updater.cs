@@ -12,7 +12,9 @@ namespace EyeCareReminder
     /// Checks GitHub for a newer release a minute after the start and then every 12 hours,
     /// downloads its MSI to %LOCALAPPDATA%\EyeCareReminder\Updates (verified against GitHub's
     /// SHA-256 digest) and reports it with <see cref="UpdateReady"/> on the UI thread;
-    /// <see cref="Install"/> starts it. Development builds (0.0.x) never check.
+    /// <see cref="Install"/> starts it. <see cref="State"/> is shown in the settings dialog, whose
+    /// opening checks again if the last check is an hour old (<see cref="CheckIfStale"/>).
+    /// Development builds (0.0.x) never check.
     /// </summary>
     internal sealed class Updater : IDisposable
     {
@@ -22,26 +24,57 @@ namespace EyeCareReminder
 
         private readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
         private readonly Version current;
+        private readonly Func<CheckResult> find;
         private bool checking;
+        private DateTime? lastCheck;
 
-        public Updater(Version current)
+        public Updater(Version current) : this(current, null)
+        {
+        }
+
+        /// <param name="find">Replaces the GitHub check and download (tests).</param>
+        internal Updater(Version current, Func<CheckResult> find)
         {
             this.current = current;
+            this.find = find ?? FindAndDownload;
+            State = Updates.IsDevelopmentBuild(current) ? UpdateState.Disabled : UpdateState.NotChecked;
             timer.Tick += (s, e) => Check();
         }
 
         /// <summary>Raised on the UI thread after each check that found a downloaded, newer release.</summary>
         public event Action<ReleaseAsset> UpdateReady;
 
+        /// <summary>Raised on the UI thread when <see cref="State"/> or <see cref="Ready"/> changes.</summary>
+        public event Action StateChanged;
+
         /// <summary>The downloaded newer release, or null.</summary>
         public ReleaseAsset Ready { get; private set; }
+
+        public UpdateState State { get; private set; }
+
+        /// <summary>The outcome of a check: the downloaded newer release, or none; Failed if the check failed.</summary>
+        internal sealed class CheckResult
+        {
+            public static readonly CheckResult UpToDate = new CheckResult(null, false);
+            public static readonly CheckResult Failure = new CheckResult(null, true);
+
+            public CheckResult(ReleaseAsset release, bool failed)
+            {
+                Release = release;
+                Failed = failed;
+            }
+
+            public ReleaseAsset Release { get; }
+
+            public bool Failed { get; }
+        }
 
         public static string Folder =>
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "EyeCareReminder", "Updates");
 
         public void Start()
         {
-            if (Updates.IsDevelopmentBuild(current))
+            if (State == UpdateState.Disabled)
             {
                 return;
             }
@@ -49,24 +82,55 @@ namespace EyeCareReminder
             timer.Start();
         }
 
-        /// <summary>Checks now (in the background) unless a check is running.</summary>
+        /// <summary>Checks now (in the background, call it on the UI thread) unless a check is running.</summary>
         public void Check()
         {
-            timer.Interval = (int)CheckInterval.TotalMilliseconds;
-            if (checking)
+            if (State == UpdateState.Disabled || checking)
             {
                 return;
             }
+            timer.Interval = (int)CheckInterval.TotalMilliseconds;
             checking = true;
-            Task.Run(() => FindAndDownload()).ContinueWith(task =>
+            SetState(UpdateState.Checking);
+            Task.Run(find).ContinueWith(task =>
             {
                 checking = false;
-                if (task.Status == TaskStatus.RanToCompletion && task.Result != null)
+                lastCheck = DateTime.Now;
+                var result = task.Status == TaskStatus.RanToCompletion && task.Result != null ? task.Result : CheckResult.Failure;
+                if (result.Release != null)
                 {
-                    Ready = task.Result;
-                    UpdateReady?.Invoke(task.Result);
+                    Ready = result.Release;
+                    SetState(UpdateState.Available);
+                    UpdateReady?.Invoke(result.Release);
+                }
+                else if (result.Failed)
+                {
+                    // A release downloaded earlier can still be installed.
+                    SetState(Ready != null ? UpdateState.Available : UpdateState.Failed);
+                }
+                else
+                {
+                    Ready = null;
+                    SetState(UpdateState.UpToDate);
                 }
             }, TaskScheduler.FromCurrentSynchronizationContext());
+        }
+
+        /// <summary>Checks now if the last check is an hour old or there was none (the settings dialog opens).</summary>
+        public void CheckIfStale()
+        {
+            if (Updates.IsStale(lastCheck, DateTime.Now, StaleAfter))
+            {
+                Check();
+            }
+        }
+
+        private static readonly TimeSpan StaleAfter = TimeSpan.FromHours(1);
+
+        private void SetState(UpdateState state)
+        {
+            State = state;
+            StateChanged?.Invoke();
         }
 
         /// <summary>Starts the downloaded MSI (its wizard asks for elevation and closes this app); false if it is gone or changed.</summary>
@@ -82,6 +146,7 @@ namespace EyeCareReminder
             {
                 Log.Write($"Update {release.Name} is missing or changed: not installed");
                 Ready = null;
+                SetState(UpdateState.NotChecked);
                 return false;
             }
             Log.Write($"Starting the update {path}");
@@ -91,8 +156,8 @@ namespace EyeCareReminder
 
         public void Dispose() => timer.Dispose();
 
-        /// <summary>The newer release, downloaded; null if there is none or it fails (logged).</summary>
-        private ReleaseAsset FindAndDownload()
+        /// <summary>The newer release, downloaded; none if there is none; Failed if the check or download fails (logged).</summary>
+        private CheckResult FindAndDownload()
         {
             try
             {
@@ -102,12 +167,12 @@ namespace EyeCareReminder
                 DeleteOtherFiles(release != null && Updates.IsNewer(current, release.Version) ? release.Name : null);
                 if (release == null || !Updates.IsNewer(current, release.Version))
                 {
-                    return null;
+                    return CheckResult.UpToDate;
                 }
                 string path = Path.Combine(Folder, release.Name);
                 if (File.Exists(path) && (release.Sha256 == null || FileSha256(path) == release.Sha256))
                 {
-                    return release;
+                    return new CheckResult(release, false);
                 }
                 string partial = path + ".part";
                 using (var client = new TimeoutWebClient())
@@ -119,19 +184,19 @@ namespace EyeCareReminder
                 {
                     File.Delete(partial);
                     Log.Write($"Update {release.Name}: SHA-256 mismatch, discarded");
-                    return null;
+                    return CheckResult.Failure;
                 }
                 File.Delete(path);
                 File.Move(partial, path);
                 Log.Write($"Update {release.Name} downloaded");
-                return release;
+                return new CheckResult(release, false);
             }
             catch (Exception exception) when (exception is WebException || exception is IOException
                 || exception is UnauthorizedAccessException || exception is InvalidOperationException
                 || exception is NotSupportedException)
             {
                 Log.Write("Update check failed: " + exception.Message);
-                return null;
+                return CheckResult.Failure;
             }
         }
 

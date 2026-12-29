@@ -61,3 +61,37 @@ def parse(text, asset_name):
             match = _SHA256.fullmatch(digest) if isinstance(digest, str) else None
             return Release(version, name, url, match.group(1).lower() if match else None)
     return None
+
+
+# What the update section of the settings dialog shows (UpdateState on Windows).
+DISABLED = "disabled"  # development build: section hidden
+BY_ADMINISTRATOR = "by-administrator"  # root install in /opt: the app can't update it
+NOT_CHECKED = "not-checked"
+CHECKING = "checking"
+UP_TO_DATE = "up-to-date"
+AVAILABLE = "available"  # a newer release is downloaded and verified
+FAILED = "failed"
+
+STALE_AFTER_SECONDS = 60 * 60
+
+
+def status_text(state, available, texts):
+    """The text of the update section; None if it is hidden. available: the downloaded
+    version (state AVAILABLE), e.g. (1, 6, 2)."""
+    if state == BY_ADMINISTRATOR:
+        return texts.update_by_administrator
+    if state in (NOT_CHECKED, CHECKING):
+        return texts.update_checking
+    if state == UP_TO_DATE:
+        return texts.update_up_to_date
+    if state == AVAILABLE and available:
+        return texts.update_available.format("%d.%d.%d" % available)
+    if state == FAILED:
+        return texts.update_check_failed
+    return None
+
+
+def is_stale(last_check, now, max_age=STALE_AFTER_SECONDS):
+    """Whether opening the settings should check now: never checked, the last check is
+    max_age seconds old, or the clock went back."""
+    return last_check is None or now - last_check >= max_age or now < last_check

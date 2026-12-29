@@ -98,7 +98,8 @@ suffixes such as `-rc1`.
     i3 also via `I3SOCK` without `SWAYSOCK`; Budgie/Flashback/Pantheon aren't GNOME Shell;
     tray kind; i3 work area from `i3-msg -t get_workspaces`, since i3 has no
     `_NET_WORKAREA`), `fallback` (fallback commands and notification daemons to start),
-    `updates` (GitHub release JSON: tag, `.bin` asset, SHA-256 from the asset's `digest`).
+    `updates` (GitHub release JSON: tag, `.bin` asset, SHA-256 from the asset's `digest`;
+    update states and the status text of the settings dialog's update section).
   - `updater` (see "Automatic updates"; only for installs the user can write to, i.e. not
     root installs in `/opt`): downloads the `.bin` to `$XDG_CACHE_HOME/eye-care-reminder/updates`,
     shows the update popup and a tray menu entry, runs it with `sh` (log `install.log` there).
@@ -119,7 +120,7 @@ suffixes such as `-rc1`.
     `notify-send`, `kdialog --passivepopup`, an ordinary app window (`managed=True`),
     `xmessage`; a command counts as shown if it exits 0 or still runs after 3 s; each
     failure is logged to stderr), `ui_settings` (dialog with flag language switcher, monitor
-    choice, corner choice and the installed version, `main.display_version` of the `VERSION` file, small at the bottom left),
+    choice, corner choice, the update section and the installed version, `main.display_version` of the `VERSION` file, small at the bottom left),
     `session_lock` (unlock / screen saver end restarts the interval:
     org.freedesktop/xfce/gnome/cinnamon/mate ScreenSaver `ActiveChanged`, Unity's
     `com.canonical.Unity.Session` `Unlocked`, logind `Unlock` and `LockedHint`).
@@ -221,7 +222,13 @@ suffixes such as `-rc1`.
   a 10-second popup "Update available" (only if no reminder popup or settings dialog is open)
   and the tray menu entry "Update to version X". Clicking the popup (not its ✕) or the entry
   checks the file again and starts the installer (Windows: `msiexec /i`, UAC prompt; the MSI
-  closes the app, its final page can start it again). Development builds (`0.0.x`) never update. Asset names must
+  closes the app, its final page can start it again). Development builds (`0.0.x`) never update.
+  The settings dialog has an "Updates" section showing the updater's state (`UpdateState` /
+  `updates.*` states, text from `Updates.StatusText` / `updates.status_text`): checking, up to
+  date, "Version X is available." with an "Update now" button, check failed, and on Linux root
+  installs "Updates are installed by the administrator."; hidden for development builds. It
+  follows state changes while open, and opening the dialog checks again if the last check is
+  an hour old (`CheckIfStale` / `check_if_stale`), which also resets the 12-hour timer. Asset names must
   stay `eye-care-reminder-<version>-windows-x64.msi` / `-linux.bin`.
 - Monitor choice (`Monitors.cs`, Linux `monitors.py`): with one monitor the settings dialog's
   list has only "Primary monitor"; with more it lists only the monitors, "Monitor 1",
@@ -284,8 +291,9 @@ suffixes such as `-rc1`.
   (interval texts, tray tooltip <= 63 chars), `Countdown` (popup countdown
   bar), `Settings` (defaults, ranges, round trip), `Monitors` (monitor list entries, ids, migration,
   EDID registry path; one test runs the real lookup), `Edid`, `Corners`
-  (codes, popup position), `Updates` (release JSON parsing, version comparison),
-  `SettingsDialog` (the real dialog and popup on the CI desktop) and
+  (codes, popup position), `Updates` (release JSON parsing, version comparison, status texts),
+  `SettingsDialog` (the real dialog and popup on the CI desktop, the update section with a fake
+  check) and
   `Program.ShouldOpenSettings`. Put new logic into such UI-free helpers so it
   can be tested; the app exposes internals via `InternalsVisibleTo`.
 - The test project may use NuGet packages (xunit, Microsoft.NET.Test.Sdk);

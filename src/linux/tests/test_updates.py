@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from eye_care_reminder import updates
+from eye_care_reminder import translations, updates
 
 DIGEST = "sha256:0123456789ABCDEF0123456789abcdef0123456789abcdef0123456789abcdef"
 BASE = "https://github.com/ruester/eye-care-reminder/releases/download/v1.6.0/"
@@ -61,6 +61,24 @@ class UpdatesTests(unittest.TestCase):
         self.assertTrue(updates.is_development_build(None))
         self.assertFalse(updates.is_development_build((1, 5, 1)))
         self.assertFalse(updates.is_development_build((0, 1, 0)))
+
+    def test_status_text(self):
+        de = translations.GERMAN
+        self.assertIsNone(updates.status_text(updates.DISABLED, None, de))
+        self.assertEqual("Suche nach Updates...", updates.status_text(updates.NOT_CHECKED, None, de))
+        self.assertEqual("Suche nach Updates...", updates.status_text(updates.CHECKING, None, de))
+        self.assertEqual("Ihre Version ist aktuell.", updates.status_text(updates.UP_TO_DATE, None, de))
+        self.assertEqual("Version 1.6.2 ist verfügbar.", updates.status_text(updates.AVAILABLE, (1, 6, 2), de))
+        self.assertEqual("Die Suche nach Updates ist fehlgeschlagen.", updates.status_text(updates.FAILED, None, de))
+        self.assertEqual("Updates installiert der Administrator.",
+                         updates.status_text(updates.BY_ADMINISTRATOR, None, de))
+
+    def test_is_stale(self):
+        now = 1_000_000
+        self.assertTrue(updates.is_stale(None, now))
+        self.assertFalse(updates.is_stale(now - 59 * 60, now))
+        self.assertTrue(updates.is_stale(now - 60 * 60, now))
+        self.assertTrue(updates.is_stale(now + 300, now))  # clock set back
 
     def test_linux_asset_name(self):
         self.assertEqual("eye-care-reminder-1.6.0-linux.bin", updates.linux_asset_name((1, 6, 0)))
