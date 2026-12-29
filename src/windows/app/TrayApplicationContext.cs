@@ -115,6 +115,7 @@ namespace EyeCareReminder
             string migrated = Monitors.Migrate(Monitors.Connected(), monitor);
             if (migrated != monitor)
             {
+                Log.Write($"Monitor setting \"{monitor}\" replaced by \"{migrated}\"");
                 monitor = migrated;
                 Settings.SaveMonitor(monitor);
             }
@@ -186,6 +187,7 @@ namespace EyeCareReminder
                     Settings.SaveAutoHide(autoHide, autoHideSeconds);
                     Settings.SaveLanguage(language.Code);
                     Settings.SaveMonitor(monitor);
+                    Log.Write($"Monitor setting saved: \"{monitor}\"");
                     Settings.SaveCorner(corner);
                     ApplyMenuTexts();
                     RestartTimer();

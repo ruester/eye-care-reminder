@@ -145,12 +145,12 @@ class SettingsDialog(Gtk.Window):
 
     @property
     def monitor(self):
-        """The chosen monitor (monitors.py id); the stored one while the preselected entry is
-        unchanged (keeps "primary" and a stored monitor that is not connected right now)."""
+        """The monitor to store, see monitors.to_store."""
         index = self.monitor_input.get_active()
-        if index < 0 or index == self.preselected_monitor:
+        if index < 0:
             return self.stored_monitor
-        return self.monitor_options[index].id
+        return monitors.to_store(self.stored_monitor, self.monitor_options[index].id,
+                                 index == self.preselected_monitor)
 
     @property
     def corner(self):

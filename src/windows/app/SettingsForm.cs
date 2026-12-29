@@ -181,13 +181,11 @@ namespace EyeCareReminder
 
         public Language SelectedLanguage => languageInput.SelectedLanguage;
 
-        /// <summary>
-        /// The selected monitor; the stored one while the preselected entry is unchanged (keeps
-        /// "primary" and a stored monitor that is not connected right now).
-        /// </summary>
-        public string Monitor => monitorInput.SelectedIndex == preselectedMonitorIndex || monitorInput.SelectedIndex < 0
+        /// <summary>The monitor to store, see <see cref="Monitors.ToStore"/>.</summary>
+        public string Monitor => monitorInput.SelectedIndex < 0
             ? storedMonitor
-            : monitorOptions[monitorInput.SelectedIndex].Id;
+            : Monitors.ToStore(storedMonitor, monitorOptions[monitorInput.SelectedIndex].Id,
+                monitorInput.SelectedIndex == preselectedMonitorIndex);
 
         /// <summary>Clicks "Test notification" (tests).</summary>
         internal void ClickTestNotification() => testButton.PerformClick();

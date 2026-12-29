@@ -13,6 +13,7 @@ matches (legacy_id), and migrate() replaces it with the current id.
 Monitors are numbered from 1 in the order GDK lists them.
 """
 
+import re
 from collections import namedtuple
 
 PRIMARY = ""
@@ -59,17 +60,65 @@ def selected_index(connected, stored):
 
 def index_of(monitor_id, connected):
     """Index of the monitor to show the popup on, or None for the primary one (also if it is
-    not connected). A legacy id (versions up to 1.5) matches too."""
+    not connected). In this order (as Monitors.Match on Windows): the same id; the same
+    legacy id (versions up to 1.5); the only monitor with the same id without " #<number>"
+    (shared ids are numbered in GDK order, which changes when one is unplugged); the only
+    monitor of the same model ("DEL4123") if one of the two ids has no serial number."""
     if not monitor_id:
         return None
-    for key in (lambda monitor: monitor.id, lambda monitor: monitor.legacy_id):
-        for index, monitor in enumerate(connected):
-            if key(monitor) == monitor_id:
-                return index
+    model_of = model(monitor_id)
+    tests = (
+        lambda monitor: monitor.id == monitor_id,
+        lambda monitor: monitor.legacy_id == monitor_id,
+        lambda monitor: unnumbered(monitor.id) == unnumbered(monitor_id),
+        lambda monitor: model_of is not None and model(monitor.id) == model_of
+        and not (has_serial(monitor_id) and has_serial(monitor.id)),
+    )
+    for position, test in enumerate(tests):
+        found = [index for index, monitor in enumerate(connected) if test(monitor)]
+        # Exact ids are unique; the looser tests only count if they find one monitor.
+        if found and (position < 2 or len(found) == 1):
+            return found[0]
     return None
 
 
 def migrate(stored, connected):
-    """The current id for a stored legacy id of a connected monitor; otherwise `stored`."""
+    """The id to store for a stored one: the matched monitor's id if it identifies the
+    monitor better (a legacy id, or an id without serial number when the EDID has one);
+    otherwise `stored`, never an id with less information."""
     index = index_of(stored, connected)
-    return connected[index].id if index is not None else stored
+    if index is None or connected[index].id == stored:
+        return stored
+    monitor = connected[index]
+    better = monitor.legacy_id == stored or (
+        model(stored) is not None and not has_serial(stored) and has_serial(monitor.id))
+    return monitor.id if better else stored
+
+
+def to_store(stored, selected_id, unchanged):
+    """The monitor to store when the settings dialog is saved: the stored one while its
+    preselected entry is unchanged (it may not be connected right now), else the selected
+    entry's id; with several monitors that is a monitor's id even for the primary one,
+    because the primary monitor can change."""
+    return stored if unchanged and stored else (selected_id or PRIMARY)
+
+
+_NUMBERED = re.compile(r"^(.*\S) #\d+$")
+_MODEL = re.compile(r"^([A-Z]{3}[0-9A-F]{4})(-.+)?$")
+
+
+def unnumbered(monitor_id):
+    """An id without its " #<number>" suffix."""
+    match = _NUMBERED.match(monitor_id)
+    return match.group(1) if match else monitor_id
+
+
+def model(monitor_id):
+    """The model ("DEL4123") of an EDID id ("DEL4123-7Y2KX13 #2"), None for other ids."""
+    match = _MODEL.match(unnumbered(monitor_id))
+    return match.group(1) if match else None
+
+
+def has_serial(monitor_id):
+    match = _MODEL.match(unnumbered(monitor_id))
+    return bool(match and match.group(2))

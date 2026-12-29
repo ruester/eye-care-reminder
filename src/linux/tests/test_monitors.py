@@ -72,6 +72,43 @@ class MonitorsTests(unittest.TestCase):
         self.assertIsNone(monitors.index_of("", connected))
         self.assertIsNone(monitors.index_of("LG 27UL850", connected))
 
+    def test_same_monitor_with_or_without_serial_number_matches(self):
+        with_serial = monitors.monitors([(None, "LG", "eDP-1", True), ("DEL4123-7Y2KX13", "DEL", "DP-1", False)])
+        without_serial = monitors.monitors([(None, "LG", "eDP-1", True), ("DEL4123", "DEL", "DP-2", False)])
+        self.assertEqual(1, monitors.index_of("DEL4123", with_serial))
+        self.assertEqual("DEL4123-7Y2KX13", monitors.migrate("DEL4123", with_serial))
+        self.assertEqual(1, monitors.index_of("DEL4123-7Y2KX13", without_serial))
+        self.assertEqual("DEL4123-7Y2KX13", monitors.migrate("DEL4123-7Y2KX13", without_serial))
+
+    def test_other_monitor_of_the_model_or_an_ambiguous_model_does_not_match(self):
+        other = monitors.monitors([(None, "LG", "eDP-1", True), ("DEL4123-AAAAAAA", "DEL", "DP-1", False)])
+        two = monitors.monitors([("DEL4123-AAAAAAA", "DEL", "DP-1", True), ("DEL4123-BBBBBBB", "DEL", "DP-2", False)])
+        self.assertIsNone(monitors.index_of("DEL4123-7Y2KX13", other))
+        self.assertIsNone(monitors.index_of("DEL4123", two))
+
+    def test_numbered_id_matches_the_only_remaining_monitor_with_that_id(self):
+        connected = monitors.monitors([(None, "LG", "eDP-1", True), ("DEL4123", "DEL", "DP-3", False)])
+        self.assertEqual(1, monitors.index_of("DEL4123 #2", connected))
+        self.assertEqual("DEL4123 #2", monitors.migrate("DEL4123 #2", connected))
+
+    def test_unnumbered_and_model(self):
+        cases = [("DEL4123-7Y2KX13 #2", "DEL4123-7Y2KX13", "DEL4123", True), ("DEL4123", "DEL4123", "DEL4123", False),
+                 ("DEL DP-1", "DEL DP-1", None, False), ("del4123", "del4123", None, False),
+                 ("DEL4123 #", "DEL4123 #", None, False)]
+        for monitor_id, plain, model, serial in cases:
+            with self.subTest(monitor_id):
+                self.assertEqual(plain, monitors.unnumbered(monitor_id))
+                self.assertEqual(model, monitors.model(monitor_id))
+                self.assertEqual(serial, monitors.has_serial(monitor_id))
+
+    def test_to_store(self):
+        self.assertEqual("DEL4123-7Y2KX13", monitors.to_store("DEL4123-7Y2KX13", "LG eDP-1", True))
+        # Unchanged primary with several monitors: the monitor shown selected is pinned.
+        self.assertEqual("DEL4123-7Y2KX13", monitors.to_store("", "DEL4123-7Y2KX13", True))
+        self.assertEqual("", monitors.to_store("", "", True))
+        self.assertEqual("DEL4123-7Y2KX13", monitors.to_store("DEL4123-7Y2KX13", "", True))
+        self.assertEqual("LG eDP-1", monitors.to_store("DEL4123-7Y2KX13", "LG eDP-1", False))
+
 
 if __name__ == "__main__":
     unittest.main()

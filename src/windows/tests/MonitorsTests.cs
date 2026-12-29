@@ -147,5 +147,70 @@ namespace EyeCareReminder.Tests
             Assert.Equal(0, Monitors.SelectedIndex(new[] { Display1 }, @"\\.\DISPLAY3"));
             Assert.Equal(0, Monitors.SelectedIndex(new MonitorInfo[0], Monitors.Primary));
         }
+
+        private static MonitorInfo Monitor(string id, string deviceName, bool isPrimary = false) =>
+            new MonitorInfo(id, deviceName, isPrimary);
+
+        [Fact]
+        public void IdOfTheSameMonitorWithOrWithoutSerialNumberMatches()
+        {
+            var withSerial = new[] { Monitor("DEL4123-7Y2KX13", @"\\.\DISPLAY5"), Monitor("LEN40A0", @"\\.\DISPLAY1", true) };
+            var withoutSerial = new[] { Monitor("DEL4123", @"\\.\DISPLAY6"), Monitor("LEN40A0", @"\\.\DISPLAY1", true) };
+
+            // Stored while the EDID couldn't be read, matched (and upgraded) once it can.
+            Assert.Equal(@"\\.\DISPLAY5", Monitors.Match(withSerial, "DEL4123").DeviceName);
+            Assert.Equal("DEL4123-7Y2KX13", Monitors.Migrate(withSerial, "DEL4123"));
+            // Stored from the EDID, matched while it can't be read, never downgraded.
+            Assert.Equal(@"\\.\DISPLAY6", Monitors.Match(withoutSerial, "DEL4123-7Y2KX13").DeviceName);
+            Assert.Equal("DEL4123-7Y2KX13", Monitors.Migrate(withoutSerial, "DEL4123-7Y2KX13"));
+        }
+
+        [Fact]
+        public void AnotherMonitorOfTheSameModelOrAnAmbiguousModelDoesNotMatch()
+        {
+            var other = new[] { Monitor("DEL4123-AAAAAAA", @"\\.\DISPLAY1"), Monitor("LEN40A0", @"\\.\DISPLAY2", true) };
+            var twoOfAModel = new[] { Monitor("DEL4123-AAAAAAA", @"\\.\DISPLAY1"), Monitor("DEL4123-BBBBBBB", @"\\.\DISPLAY2", true) };
+
+            Assert.Null(Monitors.Match(other, "DEL4123-7Y2KX13"));
+            Assert.Null(Monitors.Match(twoOfAModel, "DEL4123"));
+            Assert.Null(Monitors.Match(other, @"\\.\DISPLAY3"));
+        }
+
+        [Fact]
+        public void NumberedIdMatchesTheOnlyRemainingMonitorWithThatId()
+        {
+            var connected = new[] { Monitor("DEL4123", @"\\.\DISPLAY7"), Monitor("LEN40A0", @"\\.\DISPLAY1", true) };
+
+            Assert.Equal("DEL4123", Monitors.Match(connected, "DEL4123 #2").Id);
+            Assert.Equal("DEL4123 #2", Monitors.Migrate(connected, "DEL4123 #2"));
+        }
+
+        [Theory]
+        [InlineData("DEL4123-7Y2KX13 #2", "DEL4123-7Y2KX13", "DEL4123")]
+        [InlineData("DEL4123", "DEL4123", "DEL4123")]
+        [InlineData(@"\\.\DISPLAY2", @"\\.\DISPLAY2", null)]
+        [InlineData("DEL 4123", "DEL 4123", null)]
+        [InlineData("del4123", "del4123", null)]
+        [InlineData("DEL4123 #", "DEL4123 #", null)]
+        public void UnnumberedAndModel(string id, string unnumbered, string model)
+        {
+            Assert.Equal(unnumbered, Monitors.Unnumbered(id));
+            Assert.Equal(model, Monitors.Model(id));
+        }
+
+        [Theory]
+        // Unchanged: the stored monitor stays (also when it is not connected right now).
+        [InlineData("DEL4123-7Y2KX13", "LEN40A0", true, "DEL4123-7Y2KX13")]
+        // Unchanged primary with several monitors: the monitor shown selected is pinned,
+        // because Windows can make another monitor primary.
+        [InlineData("", "DEL4123-7Y2KX13", true, "DEL4123-7Y2KX13")]
+        [InlineData("", "", true, "")]
+        [InlineData("DEL4123-7Y2KX13", "", true, "DEL4123-7Y2KX13")]
+        [InlineData("DEL4123-7Y2KX13", "LEN40A0", false, "LEN40A0")]
+        [InlineData("", "LEN40A0", false, "LEN40A0")]
+        public void ToStore(string stored, string selected, bool unchanged, string expected)
+        {
+            Assert.Equal(expected, Monitors.ToStore(stored, selected, unchanged));
+        }
     }
 }

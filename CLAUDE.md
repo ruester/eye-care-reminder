@@ -207,6 +207,12 @@ suffixes such as `-rc1`.
   from the device path (`DEL4123`, not `Default_Monitor`), else the device name (Windows) or GDK's manufacturer + model (Linux), which was the
   id of every monitor up to version 1.5: those stored ids still match and are replaced by
   the EDID id at startup and before each reminder once that monitor is connected.
+  Matching (`Monitors.Match` / `monitors.index_of`) is tolerant, in this order: same id, same
+  old id, the only monitor with the same id without ` #<n>` (identical monitors are numbered
+  by order, which changes when one is unplugged), the only monitor of the same model
+  (`DEL4123`) if one of the two ids lacks a serial number (the EDID couldn't be read once,
+  e.g. just after plugging in). `Migrate` only replaces a stored id with a better one (old id,
+  or an id gaining its serial number), never with one with less information.
 - Automatic updates (`Updates.cs` + `Updater.cs`, Linux `updates.py` + `updater.py`): 1 minute
   after start and then every 12 hours the app asks
   `https://api.github.com/repos/ruester/eye-care-reminder/releases/latest` (no drafts or
@@ -221,8 +227,12 @@ suffixes such as `-rc1`.
   list has only "Primary monitor"; with more it lists only the monitors, "Monitor 1",
   "Monitor 2", ... (numbered in device-name order on Windows, GDK order on Linux), nothing
   else. Preselected: the stored monitor, else (stored "" or not connected) the primary one.
-  While the preselected entry is unchanged, saving keeps the stored value, so "primary"
-  and a monitor that is unplugged right now (undocked laptop) aren't lost.
+  While the preselected entry is unchanged, saving keeps a stored monitor (it may be unplugged
+  right now, undocked laptop); with several monitors listed, every other save stores the
+  selected monitor's id, also when it is the primary one (`Monitors.ToStore` /
+  `monitors.to_store`): storing "primary" made the reminder follow Windows' primary monitor,
+  which can move to another monitor while the chosen one is unplugged. With one monitor the
+  only entry is "Primary monitor" and the stored value is kept.
 
 ## Languages (Windows app and installer; the Linux app has the same languages and texts)
 

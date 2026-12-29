@@ -118,20 +118,79 @@ namespace EyeCareReminder
             return Math.Max(0, index);
         }
 
-        /// <summary>The connected monitor of a stored id (also a device name of versions up to 1.5), or null.</summary>
+        /// <summary>
+        /// The connected monitor of a stored id, or null. In this order: the same id; the same
+        /// device name (the id of versions up to 1.5); the only monitor with the same id without
+        /// " #&lt;number&gt;" (identical monitors are numbered in device-name order, which changes
+        /// when one is unplugged); the only monitor of the same model ("DEL4123") if one of the
+        /// two ids has no serial number (the EDID couldn't be read once, e.g. just after plugging
+        /// the monitor in, and the hardware id stood in for it).
+        /// </summary>
         public static MonitorInfo Match(IReadOnlyList<MonitorInfo> connected, string stored)
         {
             if (string.IsNullOrEmpty(stored))
             {
                 return null;
             }
+            string model = Model(stored);
             return connected.FirstOrDefault(monitor => monitor.Id == stored)
-                ?? connected.FirstOrDefault(monitor => monitor.DeviceName == stored);
+                ?? connected.FirstOrDefault(monitor => monitor.DeviceName == stored)
+                ?? Only(connected.Where(monitor => Unnumbered(monitor.Id) == Unnumbered(stored)))
+                ?? (model == null ? null : Only(connected.Where(monitor => Model(monitor.Id) == model
+                    && (!HasSerial(stored) || !HasSerial(monitor.Id)))));
         }
 
-        /// <summary>The current id for a stored device name (versions up to 1.5) of a connected monitor; otherwise <paramref name="stored"/>.</summary>
-        public static string Migrate(IReadOnlyList<MonitorInfo> connected, string stored) =>
-            Match(connected, stored)?.Id ?? stored;
+        /// <summary>
+        /// The id to store for a stored one: the matched monitor's id if it identifies the monitor
+        /// better (a device name of versions up to 1.5, or an id without serial number when the
+        /// EDID has one); otherwise <paramref name="stored"/>, never an id with less information.
+        /// </summary>
+        public static string Migrate(IReadOnlyList<MonitorInfo> connected, string stored)
+        {
+            var monitor = Match(connected, stored);
+            if (monitor == null || monitor.Id == stored)
+            {
+                return stored;
+            }
+            bool better = monitor.DeviceName == stored
+                || (Model(stored) != null && !HasSerial(stored) && HasSerial(monitor.Id));
+            return better ? monitor.Id : stored;
+        }
+
+        /// <summary>
+        /// The monitor to store when the settings dialog is saved: the stored one while its
+        /// preselected entry is unchanged (it may not be connected right now, or matched another
+        /// id of the same monitor), else the selected entry's id. With several monitors that is
+        /// a monitor's id even if it is the primary one, because the primary monitor can change
+        /// (Windows may make another one primary while the chosen one is unplugged).
+        /// </summary>
+        public static string ToStore(string stored, string selectedId, bool selectionUnchanged) =>
+            selectionUnchanged && !string.IsNullOrEmpty(stored) ? stored : selectedId ?? Primary;
+
+        /// <summary>An id without its " #&lt;number&gt;" suffix.</summary>
+        public static string Unnumbered(string id)
+        {
+            int hash = id.LastIndexOf(" #", StringComparison.Ordinal);
+            return hash > 0 && id.Substring(hash + 2).All(char.IsDigit) && hash + 2 < id.Length ? id.Substring(0, hash) : id;
+        }
+
+        /// <summary>The model ("DEL4123") of an EDID or hardware id ("DEL4123-7Y2KX13 #2"), null for other ids (device names).</summary>
+        public static string Model(string id)
+        {
+            string unnumbered = Unnumbered(id);
+            string model = unnumbered.Split('-')[0];
+            bool edidShaped = model.Length == 7 && model.Take(3).All(c => c >= 'A' && c <= 'Z')
+                && model.Skip(3).All(Uri.IsHexDigit);
+            return edidShaped ? model : null;
+        }
+
+        private static bool HasSerial(string id) => Model(id) != null && Unnumbered(id).Length > 7;
+
+        private static MonitorInfo Only(IEnumerable<MonitorInfo> monitors)
+        {
+            var list = monitors.Take(2).ToList();
+            return list.Count == 1 ? list[0] : null;
+        }
 
         /// <summary>
         /// The connected monitors, asked from Windows each time (Screen.AllScreens is cached until
