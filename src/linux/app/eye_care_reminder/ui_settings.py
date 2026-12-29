@@ -44,9 +44,8 @@ class SettingsDialog(Gtk.Window):
         auto_hide, auto_hide_seconds, language, monitor, corner); the dialog closes itself. version: shown
         small at the bottom left ("v1.3.3"). connected_monitors: monitors.Monitor list; with
         one (or none) the monitor list only offers the primary monitor. updater: its state is
-        shown and kept current in the update section (hidden without one or for development
-        builds); opening the dialog checks again if the last check is an hour old.
-        on_install_update(): "Update now"."""
+        shown in the update section (hidden without one or for development builds); the app
+        calls apply_update_state when it changes. on_install_update(): "Update now"."""
         super().__init__(title="")
         self.updater = updater
         self.stored_monitor = current.monitor
@@ -139,12 +138,7 @@ class SettingsDialog(Gtk.Window):
         self.set_default(self.save_button)
         self.apply_texts(language.texts)
         layout.show_all()
-        self._apply_update_state()
-        if updater is not None:
-            updater.listeners.append(self._apply_update_state)
-            self.connect("destroy", lambda _: updater.listeners.remove(self._apply_update_state))
-            # After the dialog is up, so a quick result doesn't race its construction.
-            GLib.idle_add(lambda: updater.check_if_stale() and False)
+        self.apply_update_state()
 
     @property
     def interval_minutes(self):
@@ -195,7 +189,7 @@ class SettingsDialog(Gtk.Window):
         self._fill_corners(texts, self.corner)
         self.updates_label.set_text(texts.updates_label)
         self.update_button.set_label(texts.update_now)
-        self._apply_update_state()
+        self.apply_update_state()
         self.test_button.set_label(texts.test_notification)
         self.save_button.set_label(texts.save)
         self.cancel_button.set_label(texts.cancel)
@@ -205,7 +199,7 @@ class SettingsDialog(Gtk.Window):
         """The update section's text, None while it is hidden."""
         return self.update_status_label.get_text() if self.update_row.get_visible() else None
 
-    def _apply_update_state(self):
+    def apply_update_state(self):
         """Shows the updater's state; hides the section without one (development builds)."""
         state = self.updater.state if self.updater else updates.DISABLED
         ready = self.updater.ready if self.updater else None

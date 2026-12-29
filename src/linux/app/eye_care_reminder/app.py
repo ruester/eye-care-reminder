@@ -61,8 +61,7 @@ class EyeCareReminderApp(Gtk.Application):
         self.tray = Tray(self.icon_path, self.show_settings, self.show_reminder, self.exit, self.install_update)
         self.tray.set_texts(self.language.texts)
         self.updater = updater.Updater(main.read_version(self.app_dir), self.app_dir, self._update_ready)
-        # E.g. a check found nothing newer, or the downloaded file vanished.
-        self.updater.listeners.append(lambda: self.tray.set_update(self._update_label(self.language.texts)))
+        self.updater.listeners.append(self._update_state_changed)
         self.updater.start()
         self.restart_timer()
         GLib.timeout_add_seconds(CHECK_SECONDS, self._check)
@@ -138,6 +137,12 @@ class EyeCareReminderApp(Gtk.Application):
             self.show_popup(texts.update_title, texts.update_message.format("%d.%d.%d" % release.version),
                             UPDATE_POPUP_SECONDS, on_click=self.install_update)
 
+    def _update_state_changed(self):
+        """E.g. a check is running, found nothing newer, or the downloaded file vanished."""
+        self.tray.set_update(self._update_label(self.language.texts))
+        if self.settings_dialog:
+            self.settings_dialog.apply_update_state()
+
     def install_update(self):
         if not self.updater.install():
             self.tray.set_update(None)
@@ -159,6 +164,7 @@ class EyeCareReminderApp(Gtk.Application):
         self.settings_dialog.connect("destroy", self._settings_closed)
         self.add_window(self.settings_dialog)
         self.settings_dialog.present()
+        self.updater.check_if_stale()
 
     def _settings_closed(self, _dialog):
         self.settings_dialog = None
